@@ -61,7 +61,7 @@ details:          ## after make analyze: what the Deflated Sharpe test rejected 
 casestudy: build  ## external case study: Faber's 10-month rule after publication
 	$(PY) experiments/case_study.py
 
-walkforward: build  ## validation: walk-forward + bootstrap ranges (after make analyze)
+walkforward: build  ## validation: walk-forward, bootstrap and placebo control, with and without costs (after make analyze; a few minutes)
 	$(PY) experiments/validation.py --market crypto --long-only
 	$(PY) experiments/validation.py --market etf
 

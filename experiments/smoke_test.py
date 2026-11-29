@@ -57,15 +57,16 @@ def main():
             run(["experiments/is_charts.py", "--run", r], env)
             run(["experiments/oos_analysis.py", "--run", r], env)
             run(["experiments/oos_details.py", "--run", r], env)
+        run(["experiments/validation.py", "--market", "crypto", "--long-only", "--n-boot", "200", *quick], env)
         run(["experiments/train_survival_model.py", "--market", "crypto_long_only",
              "--target", "fee10_spread+impact_lat1", "--notes", "smoke test"], env)
 
         # Check the expected files exist and the headline numbers are sane.
         expect = [tmp / "results" / "crypto_long_only" / f for f in
                   ("sweep_is.csv.gz", "SEALED_sweep_oos.csv.gz", "costs_used.csv", "run_info.json",
-                   "is_summary.json", "oos_summary.json", "oos_details.json")]
+                   "is_summary.json", "oos_summary.json", "oos_details.json", "validation_summary.json")]
         expect += [tmp / "figures" / f"crypto_long_only_{f}.png" for f in
-                   ("cost_curves", "heatmap_ma", "turnover", "funnel", "shrinkage")]
+                   ("cost_curves", "heatmap_ma", "turnover", "funnel", "shrinkage", "walkforward")]
         missing = [str(p) for p in expect if not p.exists()]
         if missing:
             sys.exit("missing outputs:\n  " + "\n  ".join(missing))
@@ -73,6 +74,20 @@ def main():
         f = s["funnel_real"]
         assert all(a >= b for a, b in zip(f, f[1:])), f"funnel must only shrink: {f}"
         assert s["funnel_placebo"] is not None
+
+        # Validation must pick the same in-sample winners as the main sweep, and its shares must be shares.
+        rdir = tmp / "results" / "crypto_long_only"
+        v = json.loads((rdir / "validation_summary.json").read_text())
+        d = json.loads((rdir / "oos_details.json").read_text())
+        for key, naive in (("headline", "naive_winner_headline"), ("free_trading", "naive_winner_free_trading")):
+            got, want = v[key]["bootstrap"]["median_oos_sharpe"], d[naive]["median_oos_sharpe"]
+            assert abs(got - want) < 0.002, f"validation ({key}) disagrees with the sweep: {got} vs {want}"
+            w = v[key]["walkforward"]
+            assert all(0 <= w[f] <= 1 for f in ("share_beating_typical", "share_beating_hold",
+                                                "mean_winner_percentile", "sign_test_p")), w
+            pf = v[key]["portfolio"]
+            assert pf["bars"] > 0 and pf["ci_low"] < pf["ci_high"] and len(pf["by_block"]) == 3, pf
+            assert v[key]["placebo"]["walkforward"]["asset_years"] == w["asset_years"], "placebo must mirror real"
         print(f"\nSMOKE TEST PASSED  funnel {f}  shrinkage slope {s['shrinkage_slope']}")
 
 

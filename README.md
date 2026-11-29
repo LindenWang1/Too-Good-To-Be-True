@@ -58,7 +58,7 @@ Linux, macOS, or Windows via WSL. Needs Python 3.10+, `g++`, and `make`.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test      # build the C++ engine, run 69 unit tests (seconds)
+make test      # build the C++ engine, run 74 unit tests (seconds)
 make smoke     # the whole pipeline on fake data, in a temp folder (about a minute)
 make bench     # Python vs C++ speed
 ```
@@ -115,7 +115,7 @@ engine_cpp/      src/engine.cpp + Makefile (plain C ABI, no extra build tools)
 data/            download.py, make_snapshot.py, validate.py  (raw/ and snapshot/ are git-ignored)
 experiments/     scripts you run: eda, run_sweep, is_charts, oos_analysis,
                  train_survival_model, benchmark, demo_synthetic, smoke_test
-tests/           69 unit tests
+tests/           74 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)
 figures/         charts used on the slides and website (committed)
 site/            the website (published by .github/workflows/pages.yml)
