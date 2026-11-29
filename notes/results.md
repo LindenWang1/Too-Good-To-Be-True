@@ -2,7 +2,8 @@
 
 Every number quoted in the talk, the website and the README comes from here. In-sample numbers come from
 `results/<run>/is_summary.json` and `experiments/is_tables.py`; out-of-sample numbers come from
-`oos_analysis.py` and `oos_details.py`. Frozen at tags: `results-v1` (Core Parts 1–2) and `results-v2` (Case Study and Validation, once tagged).
+`oos_analysis.py` and `oos_details.py`, validation from `validation.py`, and the case study from
+`case_study.py`. Frozen at tags: `results-v1` (Core Parts 1–2) and `results-v2` (Validation and Case Study).
 
 ## Core Part 1: What Costs Take Away (in-sample)
 
@@ -178,7 +179,8 @@ destroys any real signal; its counts are averages per copy (5 copies).
    less often than the placebo's (57% vs. 77%).
 4. **Crypto trend is real before costs and gone after.** With free trading, each crypto asset's in-sample
    winner (long-only) kept a median out-of-sample Sharpe of 0.90 (all 10 positive; 5 beat buy-and-hold). At realistic
-   costs the same choice falls to 0.07, and none beat buy-and-hold.
+   costs the same choice falls to 0.07, and none beat buy-and-hold. Validation (below) finds the free-trading
+   edge clearly above zero but not clearly above holding.
 5. **Costs make rankings look more persistent than skill does.** The crypto long-only in-sample vs.
    out-of-sample correlation is 0.71 at realistic costs but 0.40 with free trading (long-short: 0.74 and
    0.52): expensive strategies lose in both periods. ETFs show almost no persistence either way (0.15 and 0.10).
@@ -269,9 +271,103 @@ rule-based strategy by a wide margin, and no rule that could have been picked in
 - **The descriptive checks were written after unsealing.** They add no stage or threshold and leave every
   pre-registered number unchanged; the commit history shows the order.
 - **One out-of-sample period per market.** Crypto 2023–2025 and ETFs 2018–2025 are single windows; the
-  walk-forward and bootstrap checks test how much the answer depends on them.
+  walk-forward and bootstrap checks (Validation, below) test how much the answer
+  depends on them.
 - **Buy-and-hold has no costs**, and all comparisons are medians across assets.
 - **Five placebo copies.** The placebo averages are rough (for example, 0.8 is 4 passes in 5 copies).
+
+## Validation: Walk-Forward and Bootstrap
+
+Source: `make walkforward` (experiments/validation.py), committed before its first run and run 2026-11-28;
+numbers in `results/<run>/validation_summary.json`. It adds no stage or threshold to the main study. For crypto
+long-only and ETFs it re-runs all 182 configurations per asset at headline costs and with free trading, on real
+prices and on one shuffled-price placebo copy (the main study's, same seed). Cross-check: the in-sample winners'
+median out-of-sample Sharpe matches `make details` in all four cases (0.065, 0.899, 0.026, −0.023), so
+validation picks the same winners as the main study.
+
+### Key Findings
+
+1. **Picking the past winner shows no skill beyond shuffled prices.** Re-picking the best configuration each
+   year on all earlier data, the winner's record against the typical configuration was no better on real prices
+   than on shuffled ones (at most 3 points better), in all four cases.
+2. **At realistic costs, beating the typical strategy is a cost effect.** In crypto the past winner beat the
+   typical configuration in 66% of asset-years (sign test p = 0.04), but it did so 63% of the time on shuffled
+   prices too. A winner chosen after costs is a slow rule (here, 250-hour momentum or 200-hour moving averages),
+   and fast rules lose to costs every year.
+3. **Past winners rarely beat holding.** At headline costs they beat buy-and-hold in 13% of crypto asset-years
+   and 36% of ETF asset-years.
+4. **Single-asset "significance" is at chance level.** The number of in-sample winners whose out-of-sample
+   Sharpe range excludes zero (0, 2, 2 and 2) is no higher than on shuffled prices (1, 4, 2 and 2).
+5. **One portfolio, one answer.** Trading every asset's in-sample winner with equal weight, holding did better
+   at realistic costs in both markets, clearly so in crypto (difference range [−1.44, −0.04]). With free trading,
+   the crypto trend portfolio's Sharpe of 1.47 is clearly above zero at every block length tested, but its edge
+   over holding (+0.49) can't be told apart from noise (range [−0.00, 1.03]).
+
+### Walk-Forward: Does Picking the Past Winner Pay?
+
+For each test year, the configuration with the best Sharpe on all earlier years is scored in that year (at least
+two years of bars must come first, which first holds in 2022 for crypto and 2008 for ETFs). "Typical" is the
+median configuration in the test year; a rank of 0.5 is no better than a random pick.
+
+| | Crypto, headline | Crypto, free trading | ETFs, headline | ETFs, free trading |
+| --- | --- | --- | --- | --- |
+| Asset-years (test years) | 38 (2022–2025) | 38 (2022–2025) | 349 (2008–2025) | 349 (2008–2025) |
+| Past winner beat the typical configuration | 66% | 53% | 50% | 50% |
+| Sign test p, by asset-year | 0.036 | 0.436 | 0.585 | 0.457 |
+| Years with the winner's average rank above 0.5 (sign test p) | 3 of 4 (0.312) | 4 of 4 (0.062) | 9 of 18 (0.593) | 7 of 18 (0.881) |
+| Average rank | 0.59 | 0.54 | 0.50 | 0.49 |
+| Placebo: beat the typical configuration / average rank | 63% / 0.56 | 76% / 0.65 | 48% / 0.49 | 48% / 0.49 |
+| Past winner beat buy-and-hold | 13% | 53% | 36% | 32% |
+
+The placebo is a generous baseline. Shuffling spreads each period's overall rise evenly across its years, so the
+strategies most exposed to it keep winning year after year (76% in crypto with free trading). Real markets switch
+between bull and bear years (crypto fell in 2022 and rose in 2023), which breaks that persistence. Assets in the
+same year move together, so the by-year test is the more honest one; with only 4 crypto years it has little power
+(the smallest possible p is 0.0625). Charts: `figures/<run>_walkforward.png`.
+
+### Bootstrap: Could the Out-of-Sample Result Be Luck?
+
+Each asset's in-sample winner (as in the main study) has its out-of-sample returns resampled 2,000 times in
+blocks (crypto 168 hours, ETFs 21 days), paired with buy-and-hold of the same asset on the same resamples.
+"Clearly" means the 95% range excludes zero.
+
+| | Crypto, headline | Crypto, free trading | ETFs, headline | ETFs, free trading |
+| --- | --- | --- | --- | --- |
+| Winner's range excludes zero (placebo) | 0 of 10 (1) | 2 of 10 (4) | 2 of 20 (2) | 2 of 20 (2) |
+| Winner minus buy-and-hold: clearly above / clearly below zero | 0 / 4 | 0 / 0 | 0 / 3 | 0 / 5 |
+| Median width of a winner's range | 2.45 | 2.34 | 1.26 | 1.28 |
+| Portfolio of winners, Sharpe (range) | 0.24 [−0.94, 1.40] | 1.47 [0.36, 2.66] | 0.18 [−0.40, 0.76] | 0.13 [−0.51, 0.80] |
+| Equal-weight holding, Sharpe | 0.98 | 0.98 | 0.77 | 0.77 |
+| Portfolio minus holding (range) | [−1.44, −0.04] | [−0.00, 1.03] | [−1.41, 0.15] | [−1.39, 0.02] |
+| Portfolio range at half / double the block length | [−0.85, 1.35] / [−1.15, 1.47] | [0.35, 2.55] / [0.18, 2.64] | [−0.47, 0.83] / [−0.43, 0.77] | [−0.45, 0.78] / [−0.47, 0.82] |
+
+The portfolio trades every asset's winner with equal weight over the common out-of-sample bars (crypto 26,303
+hours, ETFs 2,011 days). Both it and the holding portfolio are rebalanced to equal weights each bar at no charge;
+each winner's own trading costs are already in its returns. Holding a basket diversifies, so its Sharpe is higher
+than the median single asset's in Core Part 2 (0.98 vs. 0.77 in crypto; 0.77 vs. 0.56 in ETFs).
+
+The ranges are wide: a single crypto asset's three-year Sharpe is uncertain by about ±1.2 (ETFs, eight years:
+about ±0.6), so one asset's out-of-sample result says little on its own. A positive Sharpe alone is not evidence
+of skill in a rising market: shuffled prices, which keep each period's overall rise, give 4 "significant" crypto
+winners with free trading. The comparison with buy-and-hold is the real test.
+
+### What This Means
+
+Validation confirms Core Part 2 and sharpens it. Re-picking winners every year instead of once does not help:
+what looks like persistence at realistic costs is the cost effect already seen in Core Part 2, and shuffled prices
+produce it too. No asset's winner beat holding clearly, and as a portfolio, holding beat the winners at realistic
+costs (clearly in crypto). Core Part 2's finding that crypto trend is real before costs holds in a weaker form:
+with free trading the trend portfolio made money clearly above zero and somewhat more than holding, but not
+clearly more.
+
+### Caveats
+
+- **Short crypto history.** Four test years (2022–2025); the by-year tests have little power.
+- **One placebo copy**, and a generous one (see above).
+- **Asset-years are not independent**; the by-asset-year p-values overstate the evidence.
+- **The bootstrap assumes the out-of-sample period is representative** of what comes next. Block length was
+  checked at half and double the default; the ranges barely change.
+- **Buy-and-hold has no costs**, and crypto long-short was not validated (it is not the headline run).
 
 ## External Case Study: Faber's 10-Month Rule (pre-registered)
 
