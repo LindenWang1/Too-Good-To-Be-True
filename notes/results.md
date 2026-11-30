@@ -2,8 +2,9 @@
 
 Every number quoted in the talk, the website and the README comes from here. In-sample numbers come from
 `results/<run>/is_summary.json` and `experiments/is_tables.py`; out-of-sample numbers come from
-`oos_analysis.py` and `oos_details.py`, validation from `validation.py`, and the case study from
-`case_study.py`. Frozen at tags: `results-v1` (Core Parts 1–2) and `results-v2` (Validation and Case Study).
+`oos_analysis.py` and `oos_details.py`, validation from `validation.py`, the case study from
+`case_study.py`, and the model from `train_survival_model.py`. Frozen at tags: `results-v1` (Core Parts 1–2), `results-v2` (Validation and Case Study) and
+`results-v3` (Modeling Question).
 
 ## Core Part 1: What Costs Take Away (in-sample)
 
@@ -410,14 +411,103 @@ All three pass: holds up. 1 and 3 pass but 2 fails: partly holds up. 1 or 3 fail
 Faber's rule offers is a smaller worst loss, like insurance, and in this sample that came from one crash. A
 rule can pass a fair test and still be weaker than it looks.
 
-## Modeling Question
+## Modeling Question: Can a Model Pick the Survivors?
 
-- Test AUC by rung:
-- Filter test (top 10% picks, out-of-sample Sharpe): model ___ vs. in-sample Sharpe ___
+Source: `make model` (experiments/train_survival_model.py; the model is in bt/survival_model.py), committed
+before its first run and run 2026-11-30; numbers in `results/<run>/model_summary.json`. Buy-and-hold comes from
+the main study's own function and matches Core Part 2 (0.771 crypto, 0.558 ETFs), and the smoke test checks that
+the model's in-sample and out-of-sample Sharpes are the main sweep's.
+
+**The question.** Can in-sample traits predict which strategies survive out of sample (Sharpe above zero) better
+than the in-sample Sharpe alone?
+
+**Design.** The model is trained only on data from before the out-of-sample period. The in-sample period is split
+at 2021-01-01 (crypto) and 2011-07-01 (ETFs); features come from the first part and survival from the second.
+The fitted model then predicts out-of-sample survival from features over the whole in-sample period, so no
+out-of-sample result, from any asset, is used to fit it. Features: Sharpe, its probability of being above zero,
+volatility, maximum drawdown, time in the market, cost sensitivity (Sharpe at headline costs minus Sharpe with
+free trading), how a setting compares with its nearest neighbours in the grid, and strategy family; the fitted
+models see each one as its rank within the asset. Four rungs: the in-sample Sharpe (naive), cost sensitivity
+alone, logistic regression and boosted trees. Everything runs at headline costs and with free trading, on real
+prices and on the main study's shuffled-price placebo.
+
+**Scores.** AUC within each asset, averaged: the chance that the score ranks a surviving strategy above one that
+doesn't (0.5 = a coin flip). The filter test: in each asset, the top 10% of strategies by score (18 of 182),
+their mean out-of-sample Sharpe (median across assets), and on how many assets these picks did better than the
+naive picks (one-sided sign test).
+
+### Key Findings
+
+1. **No model beats the in-sample Sharpe by more than shuffled prices allow.** In no market or cost setting does a
+   fitted model clearly beat the naive pick. The closest, logistic regression in crypto at realistic costs (picks'
+   Sharpe 0.23 vs. 0.17, better on 8 of 10 assets, p = 0.055), gains as much on shuffled prices (better on 7 of
+   10, Sharpe 0.19 vs. 0.08).
+2. **At realistic costs in crypto, every score ranks survivors well, and just as well on shuffled prices**
+   (AUC 0.804–0.878 real vs. 0.795–0.867 placebo). It is the cost effect again: cheap strategies lose less to
+   costs in both periods.
+3. **With free trading in crypto, the plain in-sample Sharpe does best** (AUC 0.805 vs. 0.644 on shuffled
+   prices), consistent with the trend found in Core Part 2 and Validation. The fitted models do worse
+   (0.559–0.602): what they learned from 2019–2022 did not carry into 2023–2025 (logistic regression: fit 0.80,
+   test 0.60), and boosted trees overfit (fit 0.96, test 0.56).
+4. **In ETFs every score is close to chance** (AUC 0.470–0.579), and shuffled prices score about the same or
+   higher (0.477–0.645).
+5. **At realistic costs, the picks almost never beat holding.** In crypto none of the top picks beat
+   buy-and-hold of the same asset (0% for every rung); in ETFs 8–11% did. With free trading, the crypto picks'
+   median Sharpe (0.74–0.88) is close to buy-and-hold's 0.77, and 41–48% of the picks beat it.
+
+### Results by Rung
+
+Headline = the realistic cost setting of Core Part 1; Free = free trading. AUC within each asset, with the
+placebo's in brackets. Top-10% Sharpe: median across assets of the picks' mean out-of-sample Sharpe. Beat naive:
+assets where the picks did better than the naive picks (sign test p).
+
+Crypto long-only (10 assets; AVAX and SOL are predicted but have too little history before 2021 to train on):
+
+| Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
+| --- | --- | --- | --- | --- | --- | --- |
+| In-sample Sharpe (naive) | 0.862 (0.830) | 0.17 | — | 0.805 (0.644) | 0.88 | — |
+| Cost sensitivity only | 0.878 (0.867) | 0.22 | 7 of 10 (0.17) | 0.486 (0.736) | 0.75 | 4 of 10 (0.83) |
+| Logistic regression | 0.851 (0.845) | 0.23 | 8 of 10 (0.055) | 0.602 (0.706) | 0.82 | 4 of 10 (0.83) |
+| Boosted trees | 0.804 (0.795) | 0.13 | 2 of 10 (0.99) | 0.559 (0.665) | 0.74 | 2 of 10 (0.99) |
+
+ETFs (20 assets; XLRE is predicted but has too little history before 2011 to train on):
+
+| Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
+| --- | --- | --- | --- | --- | --- | --- |
+| In-sample Sharpe (naive) | 0.550 (0.595) | 0.02 | — | 0.543 (0.571) | 0.06 | — |
+| Cost sensitivity only | 0.470 (0.517) | −0.02 | 5 of 20 (0.99) | 0.485 (0.477) | 0.02 | 4 of 20 (1.00) |
+| Logistic regression | 0.579 (0.645) | 0.01 | 9 of 20 (0.75) | 0.536 (0.611) | 0.04 | 10 of 20 (0.59) |
+| Boosted trees | 0.552 (0.631) | −0.01 | 9 of 20 (0.75) | 0.527 (0.591) | 0.02 | 9 of 20 (0.75) |
+
+Buy-and-hold, median asset, out of sample: 0.77 (crypto), 0.56 (ETFs). Share of strategies surviving out of
+sample: crypto 41% at headline costs and 91% with free trading; ETFs 51% and 54%. Boosted trees fit their training
+data far better than they predict (crypto 0.98 → 0.80 at headline costs and 0.96 → 0.56 with free trading; ETFs
+0.82 → 0.55 and 0.83 → 0.53): the overfitting the ladder is meant to expose. Charts: `figures/<run>_model.png`.
+
+### What This Means
+
+The answer to the modeling question is no: in-sample traits do not predict survival better than the in-sample
+Sharpe in any way that shuffled prices can't reproduce. What looks like predictive power at realistic costs is the
+cost lesson of Core Part 1 (avoid strategies that trade a lot), and more flexible models mostly overfit. This
+agrees with the rest of the study: the only real signal found is crypto trend with free trading, and the plain
+in-sample Sharpe already captures it.
+
+### Caveats
+
+- **One out-of-sample period, few assets.** The per-asset sign tests have 10 (crypto) or 20 (ETFs) assets, so only
+  large differences can show up.
+- **"Survive" means a Sharpe above zero,** not beating buy-and-hold; the picks' record against holding is reported
+  separately.
+- **One placebo copy.**
+- **The features overlap** (a setting's Sharpe, its neighbours' Sharpe and the gap between them), so the logistic
+  coefficients are best read as a pattern: at realistic costs in crypto the model leaned on the neighbours' Sharpe
+  and on cost sensitivity, and in ETFs on spending less time in the market.
+- **No neural-network rung.** It was cut for time; with the simpler fitted rungs at chance or overfitting, it
+  would be unlikely to change the answer.
 
 ## Engine
 
 - Benchmark on my laptop (5,000 bars, all costs on): Python 118.6 ms vs. C++ 1.04 ms per backtest, 114× faster;
-  all 182 configurations on one asset in 0.133 s. Engine v2: ___
+  all 182 configurations on one asset in 0.133 s.
 - Full study: 262,080 backtests (182 configurations × 36 cost settings × 40 asset-runs) plus 54,600 on placebo
   data, in about 42 minutes on my laptop.
