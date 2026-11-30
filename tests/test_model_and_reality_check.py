@@ -6,7 +6,7 @@ from bt import engine_cpp
 from bt.config import ExecConfig, StrategyConfig, TSMOM
 from bt.metrics import summarize
 from bt.reality_check import reality_check
-from bt.survival_model import build_dataset, evaluate, neighbor_stats
+from bt.survival_model import evaluate, neighbor_stats, period_features
 from bt.synthetic import make_bars
 
 
@@ -33,32 +33,62 @@ def test_more_trials_lower_dsr():
     assert b["dsr"] < a["dsr"] and b["luck_sharpe_ann"] > 1.0
 
 
-def _fake_sweep(n_assets=4, seed=0):
+def _fake_tables(n_assets=6, seed=0):
+    """Train/test tables where survival depends on cost sensitivity, not on the in-sample Sharpe."""
     rng = np.random.default_rng(seed)
-    rows, oos = [], []
-    for a in range(n_assets):
-        for fam, k in [("tsmom", 20), ("ma_cross", 20)]:
-            for i in range(k):
-                cfg = f"{fam}({i}, {i % 5})"
-                true = rng.normal(0, 0.5)
-                for setting, cost in [("lo", 0.0), ("mid", 0.5), ("hi", 1.0)]:
-                    turn = 10 + i
-                    rows.append({"asset": f"A{a}", "setting": setting, "family": fam, "config": cfg,
-                                 "is_sharpe": true + rng.normal(0, 0.5) - cost * turn / 20,
-                                 "is_psr0": 0.5, "is_dsr": 0.1, "ann_turnover": turn,
-                                 "n_trades": 100, "max_dd": 0.2})
-                    oos.append({"asset": f"A{a}", "setting": setting, "config": cfg,
-                                "oos_sharpe": true + rng.normal(0, 0.5) - cost * turn / 20})
-    return pd.DataFrame(rows), pd.DataFrame(oos)
+    def one(asset, label_name):
+        n = 60
+        fam = np.where(np.arange(n) % 2 == 0, "tsmom", "ma_cross")
+        cost = rng.uniform(-1.5, 0.0, n)                 # cost_slope: more negative = trades more
+        df = pd.DataFrame({"asset": asset, "config": [f"{f}({i}, 1)" for i, f in enumerate(fam)], "family": fam,
+                           "sharpe": rng.normal(0, 1, n), "psr0": 0.5, "vol": 0.2, "max_dd": 0.3, "exposure": 0.5,
+                           "cost_slope": cost, "neighbor_sharpe": 0.0, "neighbor_gap": 0.0})
+        later = 1.5 * (cost + 0.75) + rng.normal(0, 0.3, n)
+        df[label_name] = later
+        df["survive"] = (later > 0).astype(int)
+        return df
+    train = pd.concat([one(f"A{i}", "label_sharpe") for i in range(n_assets)], ignore_index=True)
+    test = pd.concat([one(f"A{i}", "oos_sharpe") for i in range(n_assets)], ignore_index=True)
+    return train, test
 
 
-def test_survival_model_pipeline_runs_and_is_grouped():
-    sw, oos = _fake_sweep()
-    data = build_dataset(sw, oos, "mid", "lo", "hi")
-    assert len(data) == 4 * 40 and data.survive.isin([0, 1]).all()
-    res = evaluate(data)
-    assert set(res.index) == {"naive_is_sharpe", "logistic", "boosted_trees"}
-    assert res.loc["naive_is_sharpe", "test_auc"] > 0.55   # IS Sharpe carries real signal here
+def test_model_ladder_finds_a_planted_signal():
+    """Survival here depends only on cost sensitivity: the models should beat the naive in-sample Sharpe."""
+    train, test = _fake_tables()
+    res, scored = evaluate(train, test)
+    assert set(res.index) == {"naive_is_sharpe", "cost_only", "logistic", "boosted_trees"}
+    assert abs(res.loc["naive_is_sharpe", "test_auc"] - 0.5) < 0.15          # Sharpe carries no signal here
+    assert res.loc["logistic", "test_auc"] > 0.85
+    assert res.loc["logistic", "top10pct_oos_sharpe"] > res.loc["naive_is_sharpe", "top10pct_oos_sharpe"]
+    assert res.loc["logistic", "assets_beating_naive"] >= 5
+    assert {"score_naive_is_sharpe", "score_logistic", "score_boosted_trees"} <= set(scored.columns)
+
+
+def test_scores_never_use_out_of_sample_labels():
+    """Shuffling the out-of-sample labels must not change a single prediction: the models are fitted
+    on the training table only."""
+    train, test = _fake_tables(seed=1)
+    _, a = evaluate(train, test)
+    shuffled = test.assign(oos_sharpe=np.random.default_rng(2).permutation(test.oos_sharpe.to_numpy()))
+    shuffled["survive"] = (shuffled.oos_sharpe > 0).astype(int)
+    _, b = evaluate(train, shuffled)
+    for c in ("score_naive_is_sharpe", "score_cost_only", "score_logistic", "score_boosted_trees"):
+        assert np.array_equal(a[c].to_numpy(), b[c].to_numpy())
+
+
+def test_period_features_on_known_returns():
+    """A strategy that never trades has zero Sharpe, exposure and drawdown; a steadily rising one has
+    a positive Sharpe and no drawdown; costs show up as a negative cost slope."""
+    n = 500
+    flat = np.zeros(n)
+    rising = 0.001 + 0.0001 * np.sin(np.arange(n))
+    R = np.vstack([flat, rising])
+    R_head = R - np.array([[0.0], [0.0005]])             # costs only hit the strategy that trades
+    f = period_features("X", ["tsmom(1, 1)", "tsmom(2, 1)"], ["tsmom", "tsmom"], R, R, R_head, 252)
+    flat_row, rise_row = f.iloc[0], f.iloc[1]
+    assert flat_row.sharpe == 0 and flat_row.exposure == 0 and flat_row.max_dd == 0
+    assert rise_row.sharpe > 10 and rise_row.max_dd == 0 and rise_row.exposure == 1
+    assert rise_row.cost_slope < 0 and flat_row.cost_slope == 0
 
 
 def test_neighbors_flag_isolated_peaks():
@@ -90,3 +120,14 @@ def test_js_matches_python():
         assert j["psr"] == pytest.approx(p["psr"], abs=1e-6)
         assert j["dsr"] == pytest.approx(p["dsr"], abs=1e-6)
         assert j["luckSharpeAnn"] == pytest.approx(p["luck_sharpe_ann"], rel=1e-6)
+
+
+def test_model_features_are_ranks_within_asset():
+    """Two assets whose features differ only in scale (a calm and a wild period) look the same to the model."""
+    from bt.survival_model import NUMERIC, _X
+    base = pd.DataFrame({c: np.arange(5, dtype=float) for c in NUMERIC})
+    calm = base.assign(asset="calm", family="tsmom")
+    wild = (base * 10 - 3).assign(asset="wild", family="tsmom")
+    X = _X(pd.concat([calm, wild], ignore_index=True), ["tsmom"])
+    assert np.array_equal(X.iloc[:5].to_numpy(), X.iloc[5:].to_numpy())
+    assert X[NUMERIC].min().min() > 0 and X[NUMERIC].max().max() == 1

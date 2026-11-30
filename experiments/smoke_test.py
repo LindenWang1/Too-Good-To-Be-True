@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import pandas as pd  # noqa: E402
+
 from bt.data import synthetic_market  # noqa: E402
 
 
@@ -58,15 +60,15 @@ def main():
             run(["experiments/oos_analysis.py", "--run", r], env)
             run(["experiments/oos_details.py", "--run", r], env)
         run(["experiments/validation.py", "--market", "crypto", "--long-only", "--n-boot", "200", *quick], env)
-        run(["experiments/train_survival_model.py", "--market", "crypto_long_only",
-             "--target", "fee10_spread+impact_lat1", "--notes", "smoke test"], env)
+        run(["experiments/train_survival_model.py", "--market", "crypto", "--long-only", *quick,
+             "--notes", "smoke test"], env)
 
         # Check the expected files exist and the headline numbers are sane.
         expect = [tmp / "results" / "crypto_long_only" / f for f in
                   ("sweep_is.csv.gz", "SEALED_sweep_oos.csv.gz", "costs_used.csv", "run_info.json",
-                   "is_summary.json", "oos_summary.json", "oos_details.json", "validation_summary.json")]
+                   "is_summary.json", "oos_summary.json", "oos_details.json", "validation_summary.json", "model_summary.json")]
         expect += [tmp / "figures" / f"crypto_long_only_{f}.png" for f in
-                   ("cost_curves", "heatmap_ma", "turnover", "funnel", "shrinkage", "walkforward")]
+                   ("cost_curves", "heatmap_ma", "turnover", "funnel", "shrinkage", "walkforward", "model")]
         missing = [str(p) for p in expect if not p.exists()]
         if missing:
             sys.exit("missing outputs:\n  " + "\n  ".join(missing))
@@ -88,6 +90,19 @@ def main():
             pf = v[key]["portfolio"]
             assert pf["bars"] > 0 and pf["ci_low"] < pf["ci_high"] and len(pf["by_block"]) == 3, pf
             assert v[key]["placebo"]["walkforward"]["asset_years"] == w["asset_years"], "placebo must mirror real"
+        # The model's features and labels must be the main sweep's own in-sample and out-of-sample Sharpes.
+        sw = pd.read_csv(rdir / "sweep_is.csv.gz").merge(pd.read_csv(rdir / "SEALED_sweep_oos.csv.gz"),
+                                                         on=["asset", "setting", "config"])
+        pred = pd.read_csv(rdir / "model_predictions.csv")
+        info = json.loads((rdir / "run_info.json").read_text())
+        for target, setting in (("headline", info["headline_setting"]), ("free_trading", info["zero_setting"])):
+            m = pred[(pred.data == "real") & (pred.target == target)].merge(
+                sw[sw.setting == setting], on=["asset", "config"])
+            assert len(m) == len(pred[(pred.data == "real") & (pred.target == target)]) > 0
+            gap = max((m.sharpe - m.is_sharpe).abs().max(), (m.oos_sharpe_x - m.oos_sharpe_y).abs().max())
+            assert gap < 1e-6, f"model table ({target}) disagrees with the sweep by {gap}"
+        ms = json.loads((rdir / "model_summary.json").read_text())
+        assert ms["real_headline"]["results"]["naive_is_sharpe"]["train_auc"] is not None
         print(f"\nSMOKE TEST PASSED  funnel {f}  shrinkage slope {s['shrinkage_slope']}")
 
 

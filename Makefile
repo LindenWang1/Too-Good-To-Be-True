@@ -65,8 +65,9 @@ walkforward: build  ## validation: walk-forward, bootstrap and placebo control, 
 	$(PY) experiments/validation.py --market crypto --long-only
 	$(PY) experiments/validation.py --market etf
 
-model:            ## modeling question: the survival-model ladder (logs every run)
-	$(PY) experiments/train_survival_model.py --market crypto_long_only --notes "make model"
+model: build      ## modeling question: can a model pick the survivors? time-honest ladder with placebo (after make analyze; a few minutes)
+	$(PY) experiments/train_survival_model.py --market crypto --long-only --notes "make model"
+	$(PY) experiments/train_survival_model.py --market etf --notes "make model"
 
 clean:            ## delete compiled files and results (not data or figures)
 	$(MAKE) -C engine_cpp clean
