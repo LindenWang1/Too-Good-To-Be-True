@@ -4,7 +4,7 @@
 
 PY ?= python3
 
-.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model clean
+.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model sensitivity clean
 
 help:             ## list the shortcuts
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -72,6 +72,20 @@ walkforward: build  ## validation: walk-forward, bootstrap and placebo control, 
 model: build      ## modeling question: can a model pick the survivors? time-honest ladder with placebo (after make analyze; a few minutes)
 	$(PY) experiments/train_survival_model.py --market crypto --long-only --notes "make model"
 	$(PY) experiments/train_survival_model.py --market etf --notes "make model"
+
+K025 = TGTB_RESULTS_DIR=results_k025 TGTB_FIGURES_DIR=results_k025/figures TGTB_SITE_DATA_DIR=results_k025/site_data
+K100 = TGTB_RESULTS_DIR=results_k100 TGTB_FIGURES_DIR=results_k100/figures TGTB_SITE_DATA_DIR=results_k100/site_data
+
+sensitivity: build  ## impact sensitivity (descriptive): crypto long-only at k = 0.25 and 1.0 (after make analyze; about 15 min)
+	$(K025) $(PY) experiments/run_sweep.py --market crypto --long-only --impact-k 0.25
+	$(K025) $(PY) experiments/is_charts.py --run crypto_long_only
+	$(K025) $(PY) experiments/oos_analysis.py --run crypto_long_only
+	$(K025) $(PY) experiments/oos_details.py --run crypto_long_only
+	$(K100) $(PY) experiments/run_sweep.py --market crypto --long-only --impact-k 1.0
+	$(K100) $(PY) experiments/is_charts.py --run crypto_long_only
+	$(K100) $(PY) experiments/oos_analysis.py --run crypto_long_only
+	$(K100) $(PY) experiments/oos_details.py --run crypto_long_only
+	$(PY) experiments/impact_sensitivity.py
 
 clean:            ## delete compiled files and results (not data or figures)
 	$(MAKE) -C engine_cpp clean

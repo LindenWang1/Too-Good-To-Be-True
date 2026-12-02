@@ -96,6 +96,7 @@ make details    # core part 2: what the Deflated Sharpe test rejected (descripti
 make walkforward  # validation: walk-forward and bootstrap, with placebo control
 make casestudy  # external case study: Faber's 10-month rule (+ BTC golden cross, 2010+ check)
 make model      # modeling question: the survival-model ladder
+make sensitivity  # impact sensitivity: crypto long-only at k = 0.25 and 1.0 (descriptive)
 ```
 
 `make help` lists every shortcut. Each one is a short list of commands in the `Makefile`.
@@ -137,7 +138,7 @@ bt/              the library
 engine_cpp/      src/engine.cpp + Makefile (plain C ABI, no extra build tools)
 data/            download.py, make_snapshot.py, validate.py  (raw/ and snapshot/ are git-ignored)
 experiments/     scripts you run: eda, run_sweep, is_charts, is_tables, oos_analysis,
-                 oos_details, validation, case_study, faber_after_2009,
+                 oos_details, validation, case_study, faber_after_2009, impact_sensitivity,
                  train_survival_model, benchmark, demo_synthetic, smoke_test
 tests/           77 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)
