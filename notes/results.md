@@ -160,6 +160,8 @@ before it counts as useful.
 - **Order size matters.** All backtests start with $1M and trade the whole account; impact would be about a third
   as large for $100k.
 - **Grid edge.** In crypto the best moving-average setting is on the boundary of the tested range.
+- **Hindsight in the coin list.** The coins are today's large pairs, which flatters buy-and-hold (see Core
+  Part 2 caveats).
 - **Costs are modeled, not observed.** Fees are real schedules; spreads use a fixed 1 bp (crypto) and one
   price tick (ETFs); impact follows the square-root law with k = 0.5 (see `notes/costs.md`).
 
@@ -208,6 +210,17 @@ long-only 1,820 → 986 → 457 pass the Deflated Sharpe test → 454 positive o
 ETFs 406 → 0. This is the crypto trend signal described below. "Positive" is a low bar here: with free trading,
 91% of all crypto long-only strategies were positive out of sample (Modeling Question, below), and the comparison
 that matters is with buy-and-hold (Validation, below).
+
+Out of sample, the crypto long-only passers had a median Sharpe of 0.87, and 252 of 457 beat buy-and-hold of
+the same asset (buy-and-hold median 0.77). Shuffled prices give 340.6 passers per copy (328.0 positive, 74.6
+beating buy-and-hold), and 91% of all placebo strategies were positive out of sample, the same as real data.
+So with free trading, passing the test and staying positive mostly reflect crypto's rise, which the placebo
+keeps; what real prices add is beating buy-and-hold more often (55% of passers vs. 22% on placebo). Counted by
+coin, most passers beat holding on 6 of 10 coins (sign test p = 0.38), mainly where holding did poorly; DOGE
+alone gives 93 of the 252. The passers overlap heavily (343 are moving-average rules on the same 10 coins), so
+the portfolio bootstrap (Validation, below) is the fairer test: above holding, but not clearly. Long-short: 5 of
+11 passers beat buy-and-hold. Source: `make details` and a per-coin count of the same rows (added after
+unsealing; descriptive, no stage or threshold changed).
 
 Out of sample, the median configuration at headline costs had a Sharpe of −0.15 (crypto long-only), −0.40
 (crypto long-short) and 0.01 (ETFs), against buy-and-hold at 0.77, 0.77 and 0.56 (median asset, no costs).
@@ -286,6 +299,10 @@ rule-based strategy by a wide margin, and no rule that could have been picked in
   depends on them.
 - **Buy-and-hold has no costs**, and all comparisons are medians across assets.
 - **Five placebo copies.** The placebo averages are rough (for example, 0.8 is 4 passes in 5 copies).
+- **The coins were chosen with hindsight.** The 10 crypto pairs are among today's largest; coins that
+  faded or were delisted between 2019 and 2025 are not in the data. That flatters buy-and-hold and long
+  trend rules (both bet on prices rising), so "nothing beat holding" partly reflects holding assets known
+  to have survived. The 20 ETFs are large, long-lived funds and much less affected.
 
 ## Validation: Walk-Forward and Bootstrap
 

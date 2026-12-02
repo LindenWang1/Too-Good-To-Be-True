@@ -18,6 +18,10 @@ test rejected and whether rejecting it was right:
    correlation at headline costs AND with free trading. Costs differ between strategies
    in the same way in both periods, so they can make rankings persist even when skill
    doesn't.
+4. The free-trading funnel (added 2026-12-01, also after unsealing): the same five stages
+   with no costs at all, real vs. placebo per copy, and how the strategies that pass the
+   Deflated Sharpe test there compare with buy-and-hold and with the base rate (the share
+   of ALL strategies positive out of sample with free trading).
 
 Writes results/<run>/oos_details.json.
 """
@@ -36,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 
 from bt.paths import results_dir  # noqa: E402
-from oos_analysis import SIG, oos_buy_and_hold  # noqa: E402
+from oos_analysis import SIG, funnel, oos_buy_and_hold  # noqa: E402
 
 
 def _r(x):
@@ -72,6 +76,30 @@ def naive_winners(stats: pd.DataFrame, setting: str, bh: dict) -> dict:
             "median_dsr_of_winner": _r(s.dsr_best.median())}
 
 
+def free_trading(real: pd.DataFrame, plc: pd.DataFrame, zero: str, bh: dict, n_copies: int) -> dict:
+    """The funnel with no costs at all, and what its Deflated Sharpe passers did out of sample."""
+    def passers(df):
+        z = df[df.setting == zero]
+        p = z[(z.is_psr0 > SIG) & (z.is_dsr > SIG)].copy()
+        p["bh"] = p.asset.str.replace(r"__placebo\d+$", "", regex=True).map(bh).astype(float)
+        oos = p.oos_sharpe.astype(float)
+        return {"n": len(p), "positive_oos": int((oos > 0).sum()), "beat_buy_and_hold_oos": int((oos > p.bh).sum()),
+                "median_oos_sharpe": _r(oos.median()) if len(p) else None,
+                "families": p.family.value_counts().to_dict()}
+    z = real[real.setting == zero]
+    out = {"funnel_real": funnel(real, zero, zero),
+           "base_rate_positive_oos": _r((z.oos_sharpe > 0).mean()),
+           "passers_real": passers(real)}
+    if n_copies:
+        out["funnel_placebo_per_copy"] = [round(v / n_copies, 1) for v in funnel(plc, zero, zero)]
+        zp = plc[plc.setting == zero]
+        out["base_rate_positive_oos_placebo"] = _r((zp.oos_sharpe > 0).mean())
+        pp = passers(plc)
+        out["passers_placebo_per_copy"] = {k: round(pp[k] / n_copies, 1)
+                                           for k in ("n", "positive_oos", "beat_buy_and_hold_oos")}
+    return out
+
+
 def persistence(real: pd.DataFrame, setting: str) -> dict:
     d = real[real.setting == setting]
     slope = float(np.polyfit(d.is_sharpe, d.oos_sharpe, 1)[0])
@@ -105,7 +133,8 @@ def main():
                "naive_winner_headline": naive_winners(stats, head, bh),
                "naive_winner_free_trading": naive_winners(stats, zero, bh),
                "persistence_headline": persistence(real, head),
-               "persistence_free_trading": persistence(real, zero)}
+               "persistence_free_trading": persistence(real, zero),
+               "free_trading": free_trading(real, plc, zero, bh, n_copies)}
         (rdir / "oos_details.json").write_text(json.dumps(out, indent=2))
 
         rc, nw, nz = out["rejected_candidates_real"], out["naive_winner_headline"], out["naive_winner_free_trading"]
@@ -128,6 +157,18 @@ def main():
         ph, pz = out["persistence_headline"], out["persistence_free_trading"]
         print(f"Persistence (in-sample -> out-of-sample Sharpe): headline slope {ph['slope']}, corr {ph['correlation']}; "
               f"free trading slope {pz['slope']}, corr {pz['correlation']}")
+        ft = out["free_trading"]
+        fp = ft["passers_real"]
+        print(f"Free trading, funnel (real): {ft['funnel_real']}"
+              + (f"; placebo per copy: {ft['funnel_placebo_per_copy']}" if n_copies else ""))
+        print(f"  Base rate: {ft['base_rate_positive_oos']:.0%} of all strategies positive out of sample"
+              + (f" (placebo {ft['base_rate_positive_oos_placebo']:.0%})" if n_copies else ""))
+        print(f"  Deflated Sharpe passers: {fp['n']}; {fp['positive_oos']} positive, {fp['beat_buy_and_hold_oos']} "
+              f"beat buy-and-hold; median OOS Sharpe {fp['median_oos_sharpe']}. Families: {fp['families']}")
+        if n_copies:
+            pp = ft["passers_placebo_per_copy"]
+            print(f"  Placebo per copy: {pp['n']} passers, {pp['positive_oos']} positive, "
+                  f"{pp['beat_buy_and_hold_oos']} beat buy-and-hold")
         print(f"saved {rdir / 'oos_details.json'}")
 
 
