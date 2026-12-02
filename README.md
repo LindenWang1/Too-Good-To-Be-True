@@ -115,7 +115,7 @@ make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (de
 | Sweep, in-sample and out-of-sample analysis | Done; run on real data (`results-v1`) |
 | Validation (walk-forward, bootstrap) and Faber case study | Done; run on real data (`results-v2`) |
 | Survival-model ladder (modeling question) | Done; run on real data (`results-v3`) |
-| Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`) |
+| Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`); luck baseline added after |
 | Backtest Reality Check (website demo) | Done; in `site/` |
 | Results website, final slides | In progress |
 | Engine v2 (running sums, multithreading), neural-network rung | Cut for time |

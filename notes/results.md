@@ -5,7 +5,8 @@ Every number quoted in the talk, the website and the README comes from here. In-
 `oos_analysis.py` and `oos_details.py`, validation from `validation.py`, the case study from
 `case_study.py`, the model from `train_survival_model.py`, and the impact sensitivity from
 `impact_sensitivity.py`. Frozen at tags: `results-v1` (Core Parts 1–2), `results-v2` (Validation and Case Study),
-`results-v3` (Modeling Question) and `results-final` (all of it, with the later descriptive checks).
+`results-v3` (Modeling Question) and `results-final` (all of it, with the later descriptive checks). The luck
+baseline in the impact sensitivity was added after `results-final`.
 
 ## Core Part 1: What Costs Take Away (in-sample)
 
@@ -347,8 +348,28 @@ strategies beat buy-and-hold" becomes "5 of 328 did", and the obvious way to cho
 winner, picked none of them (0 of 10 beat holding). Impact's cost in Sharpe does not scale in proportion to k:
 halving k removes about a third of it (−0.72 → −0.47), and doubling it adds about 45% (−1.04).
 
-**Caveats.** These runs have no placebo, so the 5 of 328 has no luck baseline. Only crypto long-only was rerun;
-in ETFs impact is already small (−0.07).
+**Luck baseline** (added after `results-final`). Is 5 of 328 more than luck? `make baseline` reran k = 0.25 with
+5 shuffled-price copies of each coin, the same placebo as the main study, and compared the share of rejected
+candidates that beat buy-and-hold. The rule, committed before the run (`experiments/impact_placebo.py`): if
+shuffled prices give at least the same share, the 5 count as luck.
+
+| Rejected candidates, out of sample (k = 0.25) | Real | Placebo (5 copies) |
+| --- | --- | --- |
+| Beat buy-and-hold | 5 of 328 (1.5%) | 1 of 411 (0.2%) |
+| Positive | 257 of 328 (78%) | 194 of 411 (47%) |
+
+By that rule, the 5 are above the luck baseline: shuffled prices gave a much smaller share. The evidence is thin,
+though. It rests on 5 strategies against 1 (one-sided Fisher exact test, p = 0.06), and the rejected candidates are
+overlapping rules on the same 10 coins, so they are not independent. The second row points the same way as the
+free-trading result above: real crypto prices have a trend that shuffled prices lack. At k = 0.5 there is nothing
+to compare (0 of 158 real, 0 of 95 placebo). Check: the real rows match the earlier k = 0.25 run exactly.
+
+**In short:** at about $250k, the Deflated Sharpe test turned away a few strategies that did beat holding: more
+than shuffled prices produced, but too few to be clearly more than luck. The obvious way to choose, each asset's
+in-sample winner, found none of them.
+
+**Caveats.** Only crypto long-only was rerun; in ETFs impact is already small (−0.07). The k = 1.0 run has no
+placebo.
 
 ## Validation: Walk-Forward and Bootstrap
 
