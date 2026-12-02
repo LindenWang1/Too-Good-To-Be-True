@@ -4,7 +4,7 @@
 
 PY ?= python3
 
-.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model sensitivity clean
+.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model sensitivity baseline clean
 
 help:             ## list the shortcuts
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -86,6 +86,14 @@ sensitivity: build  ## impact sensitivity (descriptive): crypto long-only at k =
 	$(K100) $(PY) experiments/oos_analysis.py --run crypto_long_only
 	$(K100) $(PY) experiments/oos_details.py --run crypto_long_only
 	$(PY) experiments/impact_sensitivity.py
+
+K025P = TGTB_RESULTS_DIR=results_k025p TGTB_FIGURES_DIR=results_k025p/figures TGTB_SITE_DATA_DIR=results_k025p/site_data
+
+baseline: build   ## luck baseline for the sensitivity (descriptive): k = 0.25 with 5 placebo copies (after make sensitivity; about 25 min)
+	$(K025P) $(PY) experiments/run_sweep.py --market crypto --long-only --impact-k 0.25 --placebo 5
+	$(K025P) $(PY) experiments/oos_analysis.py --run crypto_long_only
+	$(K025P) $(PY) experiments/oos_details.py --run crypto_long_only
+	$(PY) experiments/impact_placebo.py
 
 clean:            ## delete compiled files and results (not data or figures)
 	$(MAKE) -C engine_cpp clean

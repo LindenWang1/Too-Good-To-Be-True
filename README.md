@@ -98,6 +98,7 @@ make walkforward  # validation: walk-forward and bootstrap, with placebo control
 make casestudy  # external case study: Faber's 10-month rule (+ BTC golden cross, 2010+ check)
 make model      # modeling question: the survival-model ladder
 make sensitivity  # impact sensitivity: crypto long-only at k = 0.25 and 1.0 (descriptive)
+make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (descriptive)
 ```
 
 `make help` lists every shortcut. Each one is a short list of commands in the `Makefile`.
@@ -141,7 +142,7 @@ engine_cpp/      src/engine.cpp + Makefile (plain C ABI, no extra build tools)
 data/            download.py, make_snapshot.py, validate.py  (raw/ and snapshot/ are git-ignored)
 experiments/     scripts you run: eda, run_sweep, is_charts, is_tables, oos_analysis,
                  oos_details, validation, case_study, faber_after_2009, impact_sensitivity,
-                 train_survival_model, benchmark, demo_synthetic, smoke_test
+                 impact_placebo, train_survival_model, benchmark, demo_synthetic, smoke_test
 tests/           77 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)
 figures/         charts used on the slides and website (committed)
