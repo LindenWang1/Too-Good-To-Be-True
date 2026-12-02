@@ -3,8 +3,9 @@
 Every number quoted in the talk, the website and the README comes from here. In-sample numbers come from
 `results/<run>/is_summary.json` and `experiments/is_tables.py`; out-of-sample numbers come from
 `oos_analysis.py` and `oos_details.py`, validation from `validation.py`, the case study from
-`case_study.py`, and the model from `train_survival_model.py`. Frozen at tags: `results-v1` (Core Parts 1–2), `results-v2` (Validation and Case Study) and
-`results-v3` (Modeling Question).
+`case_study.py`, the model from `train_survival_model.py`, and the impact sensitivity from
+`impact_sensitivity.py`. Frozen at tags: `results-v1` (Core Parts 1–2), `results-v2` (Validation and Case Study),
+`results-v3` (Modeling Question) and `results-final` (all of it, with the later descriptive checks).
 
 ## Core Part 1: What Costs Take Away (in-sample)
 
@@ -157,8 +158,8 @@ before it counts as useful.
 - **Medians, not winners.** Each family's number is its median configuration and asset. Individual
   configurations and assets do better or worse; the overfitting tests deal with the best ones.
 - **Buy-and-hold has no costs** and is a median across assets, the same way the strategy numbers are.
-- **Order size matters.** All backtests start with $1M and trade the whole account; impact would be about a third
-  as large for $100k.
+- **Order size matters.** All backtests start with $1M and trade the whole account; impact per trade would be
+  about a third as large for $100k. For the effect on the results, see Sensitivity at the end of Core Part 2.
 - **Grid edge.** In crypto the best moving-average setting is on the boundary of the tested range.
 - **Hindsight in the coin list.** The coins are today's large pairs, which flatters buy-and-hold (see Core
   Part 2 caveats).
@@ -183,7 +184,8 @@ destroys any real signal; its counts are averages per copy (5 copies).
    shuffled ones (406 vs. 332 per copy with free trading; 249 vs. 214 at realistic costs).
 3. **Rejecting them was right.** None of the crypto strategies the test rejected (158 long-only, 13
    long-short) beat buy-and-hold out of sample. In ETFs, 15 of 249 did, and the real candidates were positive
-   less often than the placebo's (57% vs. 77%).
+   less often than the placebo's (57% vs. 77%). (With a quarter of the order size, 5 of 328 crypto long-only
+   rejections did; see Sensitivity, below.)
 4. **Crypto trend is real before costs and gone after.** With free trading, each crypto asset's in-sample
    winner (long-only) kept a median out-of-sample Sharpe of 0.90 (all 10 positive; 5 beat buy-and-hold). At realistic
    costs the same choice falls to 0.07, and none beat buy-and-hold. Validation (below) finds the free-trading
@@ -281,7 +283,7 @@ limited-liability rule they stop trading, so their out-of-sample Sharpe is 0 by 
 ### What This Means
 
 The answer to "how many profitable-looking strategies survive?" is none, and the descriptive checks show this
-is not just a strict test: nothing the test rejected in crypto beat buy-and-hold, and in ETFs the real
+is not just a strict test: at the $1M setting nothing the test rejected in crypto beat buy-and-hold, and in ETFs the real
 candidates did no better than ones found in shuffled prices. Crypto has a real trend signal, visible with free
 trading, but realistic costs consume it. For an investor in these markets, buying and holding beat the typical
 rule-based strategy by a wide margin, and no rule that could have been picked in advance reliably beat it.
@@ -303,6 +305,50 @@ rule-based strategy by a wide margin, and no rule that could have been picked in
   faded or were delisted between 2019 and 2025 are not in the data. That flatters buy-and-hold and long
   trend rules (both bet on prices rising), so "nothing beat holding" partly reflects holding assets known
   to have survived. The 20 ETFs are large, long-lived funds and much less affected.
+
+### Sensitivity: Market-Impact Coefficient (descriptive, after unsealing)
+
+Market impact is the largest crypto cost (Core Part 1), and it rests on two assumptions: the square-root
+coefficient k = 0.5 and the $1M starting account. Impact per trade is k × volatility × √(order size ÷ volume), so
+halving k gives the same impact per trade as a quarter of the order size. `make sensitivity` repeats the crypto
+long-only sweep and the steps above at k = 0.25 (about a $250k account) and k = 1.0 (about $4M), with everything
+else unchanged. What would change the conclusions was committed before the run (the docstring of
+`experiments/impact_sensitivity.py`). Checks: k = 0.5 reproduces the numbers above, and the free-trading results
+are identical in all three runs, so k is the only thing that changed.
+
+| | k = 0.25 | k = 0.5 (main) | k = 1.0 |
+| --- | --- | --- | --- |
+| Same impact per trade as a starting account of about | $250k | $1M | $4M |
+| In-sample: impact alone (change in Sharpe) | −0.47 | −0.72 | −1.04 |
+| In-sample: moving-average family at headline costs (free trading 1.22) | 0.71 | 0.53 | 0.27 |
+| In-sample: buy-and-hold | 1.04 | 1.04 | 1.04 |
+| Significant at realistic costs → pass the Deflated Sharpe test | 328 → 0 | 158 → 0 | 55 → 0 |
+| Out of sample: median configuration at headline costs (buy-and-hold 0.77) | −0.08 | −0.15 | −0.22 |
+| Out of sample: rejected candidates that beat buy-and-hold | 5 of 328 | 0 of 158 | 0 of 55 |
+| Out of sample: each asset's in-sample winner (how many beat buy-and-hold) | 0.18 (0 of 10) | 0.07 (0 of 10) | −0.02 (0 of 10) |
+
+The moving-average family is the best family at headline costs at every k. Chart:
+`figures/crypto_long_only_impact_sensitivity.png`.
+
+**The questions set before the run** (from the docstring of `experiments/impact_sensitivity.py`):
+
+1. **Does any strategy pass the Deflated Sharpe test at headline costs?** No, at every k.
+2. **Does any family's in-sample Sharpe at headline costs reach buy-and-hold's?** No. At k = 0.25 the best family
+   is at 0.71 vs. 1.04.
+3. **Does the median configuration reach buy-and-hold out of sample, or does any rejected candidate beat it?**
+   The median configuration: no, at every k (−0.08 at k = 0.25 vs. 0.77). Any rejected candidate: yes at
+   k = 0.25, where 5 of 328 (1.5%) beat buy-and-hold of the same asset; none at k = 0.5 or 1.0. So by the rule
+   set in advance, this one part of the conclusion holds at $1M and $4M but not at $250k.
+
+**What this means.** The impact assumption sets how much of the edge costs remove, not whether anything survives.
+With a quarter of the order size, the best family still trails buy-and-hold by about a third, nothing passes the
+test, and the typical strategy loses to holding out of sample. The one change is at $250k: "none of the rejected
+strategies beat buy-and-hold" becomes "5 of 328 did", and the obvious way to choose, each asset's in-sample
+winner, picked none of them (0 of 10 beat holding). Impact's cost in Sharpe does not scale in proportion to k:
+halving k removes about a third of it (−0.72 → −0.47), and doubling it adds about 45% (−1.04).
+
+**Caveats.** These runs have no placebo, so the 5 of 328 has no luck baseline. Only crypto long-only was rerun;
+in ETFs impact is already small (−0.07).
 
 ## Validation: Walk-Forward and Bootstrap
 

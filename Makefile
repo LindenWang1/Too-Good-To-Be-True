@@ -76,7 +76,7 @@ model: build      ## modeling question: can a model pick the survivors? time-hon
 K025 = TGTB_RESULTS_DIR=results_k025 TGTB_FIGURES_DIR=results_k025/figures TGTB_SITE_DATA_DIR=results_k025/site_data
 K100 = TGTB_RESULTS_DIR=results_k100 TGTB_FIGURES_DIR=results_k100/figures TGTB_SITE_DATA_DIR=results_k100/site_data
 
-sensitivity: build  ## impact sensitivity (descriptive): crypto long-only at k = 0.25 and 1.0 (after make analyze; about 15 min)
+sensitivity: build  ## impact sensitivity (descriptive): crypto long-only at k = 0.25 and 1.0 (after make analyze; about 35 min)
 	$(K025) $(PY) experiments/run_sweep.py --market crypto --long-only --impact-k 0.25
 	$(K025) $(PY) experiments/is_charts.py --run crypto_long_only
 	$(K025) $(PY) experiments/oos_analysis.py --run crypto_long_only

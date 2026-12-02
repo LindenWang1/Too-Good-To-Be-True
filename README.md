@@ -15,10 +15,11 @@ realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked 
 158 stayed significant after costs, and 0 passed the Deflated Sharpe test (ETFs: 3,640 → 406 → 249 → 0).
 
 - **Costs remove most of the crypto edge.** The best family's median Sharpe falls from 1.22 to 0.53; market
-  impact is the largest cost.
+  impact is the largest cost. With a quarter of the order size, the best family reaches 0.71, still below
+  buy-and-hold's 1.04.
 - **Nothing beat simply holding.** Out of sample, the median strategy at realistic costs had a Sharpe of −0.15
   (crypto) and 0.01 (ETFs), against 0.77 and 0.56 for buy-and-hold. None of the crypto strategies the test
-  rejected beat buy-and-hold.
+  rejected beat buy-and-hold (5 of 328 did with a quarter of the order size).
 - **Re-testing confirms it.** Walk-forward and bootstrap checks show no skill beyond shuffled-price placebo data,
   and no model picks survivors better than the in-sample Sharpe beyond what placebo data allows.
 - **The one real signal:** crypto trend-following with free trading, clearly positive out of sample but not clearly
@@ -26,7 +27,7 @@ realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked 
 - **A published rule, tested after publication:** Faber's 10-month rule passes its pre-registered test
   (2008–2025), but the pass rests on the 2008–09 crash.
 
-Every number, with its source and caveats: [`notes/results.md`](notes/results.md) (frozen at tag `results-v3`).
+Every number, with its source and caveats: [`notes/results.md`](notes/results.md) (frozen at tag `results-final`).
 
 ![Crypto funnel at realistic costs](figures/crypto_long_only_funnel.png)
 
@@ -113,6 +114,7 @@ make sensitivity  # impact sensitivity: crypto long-only at k = 0.25 and 1.0 (de
 | Sweep, in-sample and out-of-sample analysis | Done; run on real data (`results-v1`) |
 | Validation (walk-forward, bootstrap) and Faber case study | Done; run on real data (`results-v2`) |
 | Survival-model ladder (modeling question) | Done; run on real data (`results-v3`) |
+| Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`) |
 | Backtest Reality Check (website demo) | Done; in `site/` |
 | Results website, final slides | In progress |
 | Engine v2 (running sums, multithreading), neural-network rung | Cut for time |
