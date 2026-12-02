@@ -8,9 +8,27 @@ trading strategies survive **realistic costs**, **multiple-testing correction**,
 
 **Live demo:** https://lindenwang1.github.io/Too-Good-To-Be-True/
 
-> **Results:** _coming after the full sweep._ This section will hold the
-> headline funnel ("of N strategies that looked profitable, X survived"), the two key
-> charts, and a link to the live website.
+## Results
+
+**At realistic costs, none of the strategies that looked profitable survived.** In crypto (long-only, the
+realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked significant with free trading,
+158 stayed significant after costs, and 0 passed the Deflated Sharpe test (ETFs: 3,640 → 406 → 249 → 0).
+
+- **Costs remove most of the crypto edge.** The best family's median Sharpe falls from 1.22 to 0.53; market
+  impact is the largest cost.
+- **Nothing beat simply holding.** Out of sample, the median strategy at realistic costs had a Sharpe of −0.15
+  (crypto) and 0.01 (ETFs), against 0.77 and 0.56 for buy-and-hold. None of the crypto strategies the test
+  rejected beat buy-and-hold.
+- **Re-testing confirms it.** Walk-forward and bootstrap checks show no skill beyond shuffled-price placebo data,
+  and no model picks survivors better than the in-sample Sharpe beyond what placebo data allows.
+- **The one real signal:** crypto trend-following with free trading, clearly positive out of sample but not clearly
+  better than holding.
+- **A published rule, tested after publication:** Faber's 10-month rule passes its pre-registered test
+  (2008–2025), but the pass rests on the 2008–09 crash.
+
+Every number, with its source and caveats: [`notes/results.md`](notes/results.md) (frozen at tag `results-v3`).
+
+![Crypto funnel at realistic costs](figures/crypto_long_only_funnel.png)
 
 ## The Question
 
@@ -72,7 +90,11 @@ make validate   # data-quality report
 make eda        # baseline analysis (in-sample only)
 make sweep      # every market, 182 configs x 36 cost settings, + placebo copies
 make charts     # core part 1: cost curves, heatmaps, turnover   -> figures/
+make tables     # core part 1: the in-sample tables in notes/results.md
 make analyze    # core part 2: unseals out-of-sample; funnel, PBO, shrinkage
+make details    # core part 2: what the Deflated Sharpe test rejected (descriptive)
+make walkforward  # validation: walk-forward and bootstrap, with placebo control
+make casestudy  # external case study: Faber's 10-month rule (+ BTC golden cross, 2010+ check)
 make model      # modeling question: the survival-model ladder
 ```
 
@@ -87,14 +109,15 @@ make model      # modeling question: the survival-model ladder
 | Spread models (fixed for crypto, one tick for ETFs; Corwin–Schultz as cross-check) | Done; tested |
 | PSR, Deflated Sharpe (naive and clustered), PBO, placebo | Done; tested |
 | Data download, snapshot, quality report, baseline analysis | Done; run on real data (see notes/) |
-| Sweep, in-sample charts, out-of-sample analysis | Done; tested end to end on fake data |
-| Survival-model ladder with experiment log | Done; to run on real data |
-| Backtest Reality Check (website demo) | First version in `site/` |
-| Engine v2 (running sums, multithreading) | Next |
-| Scroll-story website, final slides, Medium post | Next |
+| Sweep, in-sample and out-of-sample analysis | Done; run on real data (`results-v1`) |
+| Validation (walk-forward, bootstrap) and Faber case study | Done; run on real data (`results-v2`) |
+| Survival-model ladder (modeling question) | Done; run on real data (`results-v3`) |
+| Backtest Reality Check (website demo) | Done; in `site/` |
+| Results website, final slides | In progress |
+| Engine v2 (running sums, multithreading), neural-network rung | Cut for time |
 
-Benchmark (synthetic data, 5,000 bars, all costs on): Python ~45 ms vs. C++ ~0.34 ms per
-backtest (about 130×; 100–135× across runs); all 182 configurations on one asset in ~0.055 s.
+Benchmark (5,000 bars, all costs on, my laptop): Python 118.6 ms vs. C++ 1.04 ms per backtest (114×);
+all 182 configurations on one asset in 0.133 s. The ratio varies by machine (about 90–135× on others).
 
 ## Layout
 
@@ -113,7 +136,8 @@ bt/              the library
   data.py, paths.py, metrics.py, synthetic.py, plotstyle.py   helpers
 engine_cpp/      src/engine.cpp + Makefile (plain C ABI, no extra build tools)
 data/            download.py, make_snapshot.py, validate.py  (raw/ and snapshot/ are git-ignored)
-experiments/     scripts you run: eda, run_sweep, is_charts, oos_analysis,
+experiments/     scripts you run: eda, run_sweep, is_charts, is_tables, oos_analysis,
+                 oos_details, validation, case_study, faber_after_2009,
                  train_survival_model, benchmark, demo_synthetic, smoke_test
 tests/           77 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)

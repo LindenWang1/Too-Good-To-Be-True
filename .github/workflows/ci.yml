@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5             # install Python
         with:
           python-version: "3.12"
-      - run: pip install numpy pandas scipy "matplotlib>=3.10" scikit-learn pytest
+      - run: pip install numpy pandas scipy "matplotlib>=3.10" scikit-learn pyarrow pytest   # pyarrow: same text handling as the laptop
       - run: make -C engine_cpp                   # compile the C++ engine
       - run: python -m pytest -q                  # unit tests (parity, no look-ahead, stats, ...)
       - run: python experiments/smoke_test.py     # the whole pipeline on fake data

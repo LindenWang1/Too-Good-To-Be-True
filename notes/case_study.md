@@ -75,6 +75,9 @@ Faber reported returns close to buy-and-hold, with lower volatility and much sma
 charts in `figures/case_study_*.png`.*
 
 **Faber's rule holds up, by the pre-registered criteria** (main rule: monthly, fill day 1).
+All returns, Sharpe ratios and drawdowns in this section are measured on month-end closes, because the rule
+trades monthly (clarification added after the verdict; no number changed). Daily-close drawdowns are deeper:
+see "Monthly vs. daily" below.
 
 | Criterion | Rule | Buy-and-hold | Result |
 | --- | --- | --- | --- |

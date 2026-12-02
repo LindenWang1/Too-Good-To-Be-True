@@ -69,15 +69,17 @@ Average change in annualized Sharpe from adding one cost, each strategy compared
 | Market impact alone (difference of the two rows above) | −0.72 | −0.69 | −0.07 |
 | Latency 1 / 2 bars | −0.04 / −0.08 | −0.06 / −0.09 | −0.01 / −0.02 |
 
-Why impact dominates in crypto: each trade is $1M, which is large next to the hourly volume of the smaller
-coins, and the square-root law charges for that. Impact grows with the square root of order size, so a $100k
-account would pay about a third as much. In ETFs every cost is small: zero commission, one-cent spreads and
+Why impact dominates in crypto: every backtest starts with $1M and trades its whole account, which is large
+next to the hourly volume of the smaller coins, and the square-root law charges for that. Impact grows with the
+square root of order size, so a $100k account would pay about a third as much. In ETFs every cost is small: zero commission, one-cent spreads and
 very deep markets. The fee's cost grows in proportion to the fee (−0.34 at 10 bps, −0.68 at 20 bps), as
 expected when strategies trade at a steady rate.
 
 ### H1: Do the Most-Traded Families Lose the Most?
 
-Turnover = times the portfolio is traded per year (median). Sharpe lost = free-trading Sharpe minus headline Sharpe.
+Turnover = times the portfolio is traded per year (median). Sharpe lost = each configuration's free-trading Sharpe
+minus its headline Sharpe, then the median of those losses; so it need not equal the difference of the two Sharpe
+columns, which are medians taken separately.
 
 Crypto long-only:
 
@@ -155,7 +157,8 @@ before it counts as useful.
 - **Medians, not winners.** Each family's number is its median configuration and asset. Individual
   configurations and assets do better or worse; the overfitting tests deal with the best ones.
 - **Buy-and-hold has no costs** and is a median across assets, the same way the strategy numbers are.
-- **Order size matters.** All backtests trade $1M; impact would be about a third as large for $100k.
+- **Order size matters.** All backtests start with $1M and trade the whole account; impact would be about a third
+  as large for $100k.
 - **Grid edge.** In crypto the best moving-average setting is on the boundary of the tested range.
 - **Costs are modeled, not observed.** Fees are real schedules; spreads use a fixed 1 bp (crypto) and one
   price tick (ETFs); impact follows the square-root law with k = 0.5 (see `notes/costs.md`).
@@ -171,8 +174,9 @@ destroys any real signal; its counts are averages per copy (5 copies).
 
 ### Key Findings
 
-1. **No strategy survives.** In all three runs, no strategy–asset pair passes the Deflated Sharpe test, so
-   the pre-registered funnel ends at zero.
+1. **No strategy survives at realistic costs.** In all three runs, no strategy–asset pair passes the Deflated
+   Sharpe test at headline costs, so the pre-registered funnel ends at zero. (With free trading, crypto
+   strategies do pass; see the note under the funnel.)
 2. **In ETFs, real data looks like noise.** Real prices produce about as many "significant" strategies as
    shuffled ones (406 vs. 332 per copy with free trading; 249 vs. 214 at realistic costs).
 3. **Rejecting them was right.** None of the crypto strategies the test rejected (158 long-only, 13
@@ -198,6 +202,12 @@ destroys any real signal; its counts are averages per copy (5 copies).
 
 The long-short run has no placebo. Charts: `figures/<run>_funnel.png`. The ETF placebo's 0.8 per copy means
 4 false passes across 5 copies: luck occasionally gets through, which is what the test allows for.
+
+**With free trading** (descriptive; from `site/data/<run>.json`), the same funnel does not end at zero in crypto:
+long-only 1,820 → 986 → 457 pass the Deflated Sharpe test → 454 positive out of sample; long-short 670 → 11 → 8;
+ETFs 406 → 0. This is the crypto trend signal described below. "Positive" is a low bar here: with free trading,
+91% of all crypto long-only strategies were positive out of sample (Modeling Question, below), and the comparison
+that matters is with buy-and-hold (Validation, below).
 
 Out of sample, the median configuration at headline costs had a Sharpe of −0.15 (crypto long-only), −0.40
 (crypto long-short) and 0.01 (ETFs), against buy-and-hold at 0.77, 0.77 and 0.56 (median asset, no costs).
@@ -306,9 +316,11 @@ validation picks the same winners as the main study.
 
 ### Walk-Forward: Does Picking the Past Winner Pay?
 
-For each test year, the configuration with the best Sharpe on all earlier years is scored in that year (at least
-two years of bars must come first, which first holds in 2022 for crypto and 2008 for ETFs). "Typical" is the
-median configuration in the test year; a rank of 0.5 is no better than a random pick.
+For each test year, the configuration with the best Sharpe on all earlier years is scored in that year. At least
+two years of bars must come first (2 × 8,760 hours or 2 × 252 days), which first holds in 2022 for crypto and 2008
+for ETFs: two calendar years fall a few bars short of that count (exchange outages in crypto; 2005–06 had 503
+trading days), so 2021 and 2007 are not test years. "Typical" is the median configuration in the test year; a rank
+of 0.5 is no better than a random pick.
 
 | | Crypto, headline | Crypto, free trading | ETFs, headline | ETFs, free trading |
 | --- | --- | --- | --- | --- |
@@ -397,14 +409,17 @@ of the same ETF. Each criterion tests part of Faber's claim:
 
 All three pass: holds up. 1 and 3 pass but 2 fails: partly holds up. 1 or 3 fails: doesn't hold up.
 
-**Results.**
+**Results.** For Faber's rule, returns, Sharpe ratios and drawdowns are measured on month-end closes, as the rule
+trades monthly. Daily closes show deeper drawdowns (SPY buy-and-hold: 52.3% on daily closes vs. 48.2% month-end;
+see `notes/case_study.md`).
 
 - **Verdict: holds up.** SPY's maximum drawdown was 23.1% vs. 48.2% for buy-and-hold (limit 24.1%), its Sharpe
   0.76 vs. 0.75, and the rule had a smaller drawdown on all 6 ETFs.
 - **But it costs return.** SPY earned 8.1% a year vs. 11.0%; the rule earned less on five of six ETFs, and its
   Sharpe was higher on three and lower on three.
-- **The pass rests on 2008–09.** Scored from 2010 (descriptive, after the run), SPY's drawdown is about the same
-  as buy-and-hold's (23.1% vs. 23.9%), its Sharpe lower (0.72 vs. 0.99) and its return about half (7.8% vs. 14.0%).
+- **The pass rests on 2008–09.** Scored from 2010 (descriptive, after the run), SPY's month-end drawdown is about the
+  same as buy-and-hold's (23.1% vs. 23.9%; the 2020 crash was deeper on daily closes), its Sharpe lower (0.72 vs.
+  0.99) and its return about half (7.8% vs. 14.0%).
 - **BTC golden cross (50/200), 2023–2025: does not hold up.** Sharpe 0.64 vs. 1.42 and drawdown 38.5% vs. 32.0%.
 
 **Why it matters.** This matches the main study: slow trend rules don't reliably beat buy-and-hold on Sharpe in ETFs. What

@@ -4,7 +4,7 @@
 
 PY ?= python3
 
-.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts analyze details casestudy walkforward model clean
+.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model clean
 
 help:             ## list the shortcuts
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -50,6 +50,9 @@ charts:           ## core part 1: in-sample charts -> figures/ (reads in-sample 
 	$(PY) experiments/is_charts.py --run crypto
 	$(PY) experiments/is_charts.py --run etf
 
+tables:           ## core part 1: the in-sample tables quoted in notes/results.md (H1, best-cell check)
+	$(PY) experiments/is_tables.py
+
 analyze:          ## core part 2: UNSEALS out-of-sample results -> funnel, PBO, shrinkage
 	$(PY) experiments/oos_analysis.py --run crypto_long_only
 	$(PY) experiments/oos_analysis.py --run crypto
@@ -58,8 +61,9 @@ analyze:          ## core part 2: UNSEALS out-of-sample results -> funnel, PBO, 
 details:          ## after make analyze: what the Deflated Sharpe test rejected (descriptive only)
 	$(PY) experiments/oos_details.py
 
-casestudy: build  ## external case study: Faber's 10-month rule after publication
-	$(PY) experiments/case_study.py
+casestudy: build  ## external case study: Faber's 10-month rule after publication, BTC golden cross, 2010+ check
+	$(PY) experiments/case_study.py --btc
+	$(PY) experiments/faber_after_2009.py
 
 walkforward: build  ## validation: walk-forward, bootstrap and placebo control, with and without costs (after make analyze; a few minutes)
 	$(PY) experiments/validation.py --market crypto --long-only
