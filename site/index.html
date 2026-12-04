@@ -7,7 +7,10 @@
 <style>
   :root { --ink:#1d1d1f; --quiet:#6e6e73; --line:#d9d9de; --accent:#2f6fde; --bad:#c2410c; --good:#15803d; }
   * { box-sizing: border-box; }
-  body { font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); max-width: 860px; margin: 40px auto; padding: 0 20px; }
+  body { font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); max-width: 860px; margin: 24px auto 40px; padding: 0 20px; }
+  nav { display: flex; gap: 18px; font-size: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+  nav a { color: var(--quiet); text-decoration: none; }
+  nav a.here { color: var(--ink); font-weight: 600; }
   h1 { font-size: 30px; margin: 0 0 4px; }
   .sub { color: var(--quiet); margin: 0 0 28px; }
   form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 24px; }
@@ -22,6 +25,7 @@
 </style>
 </head>
 <body>
+<nav><a class="here" href="./">Reality Check calculator</a><a href="results.html">Results</a><a href="https://github.com/LindenWang1/Too-Good-To-Be-True">Code and data</a></nav>
 <h1>Backtest Reality Check</h1>
 <p class="sub">How much of your backtest is real? Enter its summary numbers. Nothing leaves your browser.</p>
 

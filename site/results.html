@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Too Good to Be True: results</title>
+<style>
+  :root { --ink:#1d1d1f; --quiet:#6e6e73; --line:#d9d9de; --accent:#2f6fde; --bad:#c2410c; --good:#15803d; --soft:#f4f6fb; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--ink); max-width: 860px; margin: 24px auto 60px; padding: 0 20px; }
+  nav { display: flex; gap: 18px; font-size: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+  nav a { color: var(--quiet); text-decoration: none; }
+  nav a.here { color: var(--ink); font-weight: 600; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 36px 0 8px; }
+  .sub { color: var(--quiet); margin: 0 0 24px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { font: inherit; font-size: 14px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; margin-bottom: 8px; }
+  label { font-size: 14px; color: var(--quiet); display: block; }
+  select { width: 100%; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; background: #fff; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 18px; font-size: 13px; }
+  .presets button { font: inherit; padding: 4px 10px; border: 1px dashed var(--line); border-radius: 6px; background: none; cursor: pointer; color: var(--quiet); }
+  .funnel { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 10px 14px; align-items: center; }
+  .funnel .lab { font-size: 14px; color: var(--quiet); text-align: right; }
+  .track { position: relative; height: 30px; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; transition: width .35s; min-width: 2px; }
+  .bar.zero { background: var(--line); }
+  .val { position: absolute; top: 50%; transform: translateY(-50%); font-weight: 650; font-variant-numeric: tabular-nums; transition: left .35s; padding-left: 8px; white-space: nowrap; }
+  .val small { font-weight: 400; color: var(--quiet); }
+  .scale { font-size: 12px; color: var(--quiet); margin-top: 6px; text-align: right; }
+  .verdict { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: var(--soft); }
+  .verdict b { font-weight: 650; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--quiet); font-size: 13px; }
+  td.n { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .note { font-size: 13px; color: var(--quiet); margin-top: 24px; }
+  @media (max-width: 560px) { .funnel { grid-template-columns: 1fr; gap: 2px; } .funnel .lab { text-align: left; } .track { margin-bottom: 8px; } }
+</style>
+</head>
+<body>
+<nav><a href="./">Reality Check calculator</a><a class="here" href="results.html">Results</a><a href="https://github.com/LindenWang1/Too-Good-To-Be-True">Code and data</a></nav>
+
+<h1>Where did the strategies go?</h1>
+<p class="sub">Each stage of the test, for every cost setting in the study. Pick a market, then change the costs.</p>
+
+<div class="tabs" role="group" aria-label="Market">
+  <button data-run="crypto_long_only" aria-pressed="true">Crypto, long-only</button>
+  <button data-run="crypto" aria-pressed="false">Crypto, long-short</button>
+  <button data-run="etf" aria-pressed="false">US ETFs</button>
+</div>
+
+<div class="controls">
+  <label>Fee per trade<select id="fee"></select></label>
+  <label>Spread and market impact<select id="spread"></select></label>
+  <label>Delay before the trade fills<select id="lat"></select></label>
+</div>
+<div class="presets">
+  <button data-preset="headline">Realistic costs (the study's headline)</button>
+  <button data-preset="free">Free trading</button>
+</div>
+
+<div class="funnel" id="funnel"></div>
+<p class="scale">Bar length uses a square-root scale so small counts stay visible.</p>
+<div class="verdict" id="verdict"></div>
+
+<h2>Compared with what?</h2>
+<p>A count on its own says little. Each result in the study sits next to a comparison: the same tests on shuffled prices (the placebo, which shows what luck alone produces) and simply holding the asset.</p>
+<table id="context"></table>
+
+<p class="note">Funnel counts come from <code>site/data/&lt;run&gt;.json</code>, written by the analysis scripts; the comparisons come from
+<code>notes/results.md</code> (tag <code>results-final</code>). In-sample: crypto 2019–2022, ETFs 2005–2017. Out of sample:
+crypto 2023–2025, ETFs 2018–2025, sealed until the analysis plan was committed. Placebo numbers are averages per
+shuffled copy (5 copies). The long-short run has no placebo.</p>
+
+<script>
+const CONTEXT = {
+  crypto_long_only: {
+    label: "10 Binance coins, hourly, long-only, $1M account",
+    rows: [
+      ["Funnel at realistic costs: real vs. shuffled prices", "1,820 → 986 → 158 → 0 → 0", "1,820 → 715 → 19 → 0 → 0"],
+      ["Median strategy out of sample, realistic costs (Sharpe)", "−0.15", "buy-and-hold 0.77"],
+      ["Free trading: passers that beat buy-and-hold", "252 of 457 (55%)", "74.6 of 340.6 per copy (22%)"],
+      ["Portfolio of past winners, free trading (Sharpe)", "1.47 (range 0.36 to 2.66)", "buy-and-hold 0.98"],
+    ],
+  },
+  crypto: {
+    label: "10 Binance coins, hourly, long or short, $1M account",
+    rows: [
+      ["Funnel at realistic costs", "1,820 → 670 → 13 → 0 → 0", "no placebo run"],
+      ["Median strategy out of sample, realistic costs (Sharpe)", "−0.40", "buy-and-hold 0.77"],
+      ["Free trading: passers that beat buy-and-hold", "5 of 11", "no placebo run"],
+    ],
+  },
+  etf: {
+    label: "20 US ETFs, daily, $1M account, no commission",
+    rows: [
+      ["Funnel at realistic costs: real vs. shuffled prices", "3,640 → 406 → 249 → 0 → 0", "3,640 → 332.2 → 213.8 → 0.8 → 0.8"],
+      ["Median strategy out of sample, realistic costs (Sharpe)", "0.01", "buy-and-hold 0.56"],
+      ["Rejected candidates positive out of sample", "143 of 249 (57%)", "165 of 213.8 per copy (77%)"],
+    ],
+  },
+};
+const FEE_LABEL = v => v === 0 ? "None" : `${v} bps (${(v / 100).toFixed(2)}%)`;
+const SPREAD_LABEL = { none: "None", spread: "Bid-ask spread only", "spread+impact": "Spread + market impact" };
+const LAT_LABEL = v => v === 0 ? "None (fill at the signal bar's close)" : `${v} bar${v > 1 ? "s" : ""}`;
+const cache = {};
+let run = "crypto_long_only", data;
+
+function parse(name) {
+  const m = name.match(/^fee(\d+)_(.+)_lat(\d+)$/);
+  return { fee: +m[1], spread: m[2], lat: +m[3] };
+}
+function fill(sel, values, label) {
+  const cur = sel.value;
+  sel.innerHTML = values.map(v => `<option value="${v}">${label(v)}</option>`).join("");
+  if (values.map(String).includes(cur)) sel.value = cur;
+}
+async function load(r) {
+  if (!cache[r]) cache[r] = await (await fetch(`data/${r}.json`)).json();
+  return cache[r];
+}
+function setTo(name) {
+  const p = parse(name);
+  fee.value = p.fee; spread.value = p.spread; lat.value = p.lat;
+}
+async function select(r, keep) {
+  run = r;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.run === r));
+  data = await load(r);
+  const ps = data.settings.map(s => parse(s.setting));
+  const uniq = k => [...new Set(ps.map(p => p[k]))];
+  fill(fee, uniq("fee").sort((a, b) => a - b), FEE_LABEL);
+  fill(spread, ["none", "spread", "spread+impact"].filter(x => uniq("spread").includes(x)), x => SPREAD_LABEL[x] || x);
+  fill(lat, uniq("lat").sort((a, b) => a - b), LAT_LABEL);
+  if (!keep) setTo(data.headline_setting);
+  const c = CONTEXT[r];
+  document.getElementById("context").innerHTML =
+    `<tr><th>${c.label}</th><th>Real data</th><th>Comparison</th></tr>` +
+    c.rows.map(([a, b, d]) => `<tr><td>${a}</td><td class="n">${b}</td><td class="n">${d}</td></tr>`).join("");
+  draw();
+}
+function draw() {
+  const name = `fee${fee.value}_${spread.value}_lat${lat.value}`;
+  const s = data.settings.find(x => x.setting === name);
+  const box = document.getElementById("funnel");
+  if (!s) { box.innerHTML = "<p>No run at this setting.</p>"; return; }
+  const top = s.funnel[0];
+  box.innerHTML = data.stages.map((st, i) => {
+    const n = s.funnel[i], w = Math.max(0, Math.sqrt(n / top)) * 82;
+    const pct = i ? ` <small>${(100 * n / top).toFixed(n && n / top < 0.01 ? 1 : 0)}%</small>` : "";
+    return `<div class="lab">${st}</div><div class="track"><div class="bar${n ? "" : " zero"}" style="width:${w}%"></div>` +
+           `<span class="val" style="left:${w}%">${n.toLocaleString()}${pct}</span></div>`;
+  }).join("");
+  const isHead = name === data.headline_setting;
+  const free = s.fee_bps === 0 && s.half_spread_bps === 0 && s.impact_k === 0 && s.latency_bars === 0;
+  const last = s.funnel[4];
+  let msg;
+  if (last === 0) msg = "<b>Nothing survives</b> at this setting: no strategy passes the Deflated Sharpe test, which corrects for trying 182 settings on every asset.";
+  else msg = `<b>${last.toLocaleString()} strategies survive</b> at this setting, but surviving is not the same as being useful. ` +
+             (run === "crypto_long_only" ? "With free trading, 91% of all strategies were positive out of sample, on real and shuffled prices alike, because crypto rose. The test that matters is beating buy-and-hold (below)." :
+              "The test that matters is beating buy-and-hold (below).");
+  if (isHead) msg = "This is the study's headline setting (realistic costs). " + msg;
+  else if (free) msg = "Free trading: no fee, spread, impact or delay. " + msg;
+  document.getElementById("verdict").innerHTML = msg;
+}
+const fee = document.getElementById("fee"), spread = document.getElementById("spread"), lat = document.getElementById("lat");
+[fee, spread, lat].forEach(el => el.addEventListener("change", draw));
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => select(b.dataset.run, true)));
+document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => {
+  setTo(b.dataset.preset === "headline" ? data.headline_setting : "fee0_none_lat0"); draw();
+}));
+select(run, false).catch(() => {
+  document.getElementById("funnel").innerHTML = "<p>Couldn't load the data. Open this page from the published site, or run a local server in site/ (python -m http.server).</p>";
+});
+</script>
+</body>
+</html>
