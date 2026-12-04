@@ -6,7 +6,8 @@ trading strategies survive **realistic costs**, **multiple-testing correction**,
 
 *Linden Wang · Fall 2026*
 
-**Live demo:** https://lindenwang1.github.io/Too-Good-To-Be-True/
+**Website:** https://lindenwang1.github.io/Too-Good-To-Be-True/ (Backtest Reality Check calculator and
+[results explorer](https://lindenwang1.github.io/Too-Good-To-Be-True/results.html))
 
 ## Results
 
@@ -19,7 +20,8 @@ realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked 
   buy-and-hold's 1.04.
 - **Nothing beat simply holding.** Out of sample, the median strategy at realistic costs had a Sharpe of −0.15
   (crypto) and 0.01 (ETFs), against 0.77 and 0.56 for buy-and-hold. None of the crypto strategies the test
-  rejected beat buy-and-hold (5 of 328 did with a quarter of the order size).
+  rejected beat buy-and-hold (5 of 328 did with a quarter of the order size, against 1 of 411 on shuffled
+  prices: thin evidence, p = 0.06).
 - **Re-testing confirms it.** Walk-forward and bootstrap checks show no skill beyond shuffled-price placebo data,
   and no model picks survivors better than the in-sample Sharpe beyond what placebo data allows.
 - **The one real signal:** crypto trend-following with free trading, clearly positive out of sample but not clearly
@@ -27,7 +29,8 @@ realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked 
 - **A published rule, tested after publication:** Faber's 10-month rule passes its pre-registered test
   (2008–2025), but the pass rests on the 2008–09 crash.
 
-Every number, with its source and caveats: [`notes/results.md`](notes/results.md) (frozen at tag `results-final`).
+Every number, with its source and caveats: [`notes/results.md`](notes/results.md) (frozen at tag `results-final`;
+the luck baseline for the order-size check was added after).
 
 ![Crypto funnel at realistic costs](figures/crypto_long_only_funnel.png)
 
@@ -117,7 +120,8 @@ make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (de
 | Survival-model ladder (modeling question) | Done; run on real data (`results-v3`) |
 | Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`); luck baseline added after |
 | Backtest Reality Check (website demo) | Done; in `site/` |
-| Results website, final slides | In progress |
+| Results explorer (website) | Done; `site/results.html` |
+| Final talk slides | In progress |
 | Engine v2 (running sums, multithreading), neural-network rung | Cut for time |
 
 Benchmark (5,000 bars, all costs on, my laptop): Python 118.6 ms vs. C++ 1.04 ms per backtest (114×);
@@ -146,7 +150,8 @@ experiments/     scripts you run: eda, run_sweep, is_charts, is_tables, oos_anal
 tests/           77 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)
 figures/         charts used on the slides and website (committed)
-site/            the website (published by .github/workflows/pages.yml)
+site/            the website (published by .github/workflows/pages.yml):
+                 Reality Check calculator and results explorer (results.html)
 ```
 
 ## References
