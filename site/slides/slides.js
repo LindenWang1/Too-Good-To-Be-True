@@ -17,7 +17,7 @@
     document.getElementById("backups").textContent = backups ? "Backups on" : "Backups off";
     // Footer with the page number of this talk length; backups are marked instead of numbered.
     const main = deck.filter(x => !x.dataset.backup);
-    all.forEach(x => x.querySelector(":scope > .foot")?.remove());
+    all.forEach(x => { x.querySelector(":scope > .foot")?.remove(); x.classList.toggle("in-deck", deck.includes(x)); });
     deck.forEach(x => {
       if (x.id === "cover") return;
       const f = document.createElement("p");
