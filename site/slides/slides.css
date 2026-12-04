@@ -18,7 +18,7 @@ body { font-family: 'IBM Plex Sans', Arial, sans-serif; color: var(--body); }
 
 section {
   box-sizing: border-box;
-  padding: 128px;
+  padding: 112px 128px 128px;
   background: var(--paper);
   display: flex;
   flex-direction: column;
@@ -45,9 +45,14 @@ section.dark .note { color: var(--soft); }
 section.statement .note { color: var(--navy); }
 .spacer { flex: 1; }
 
-/* chart + takeaways */
-.split { display: grid; grid-template-columns: 1100px 1fr; gap: 56px; align-items: center; }
-.split img { width: 1100px; object-fit: contain; }
+/* chart + takeaways: the row takes the space left under the heading and centers in it */
+.split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1100px 1fr; gap: 56px; align-items: center; }
+.fig { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.fig img { display: block; width: 100%; height: auto; }
+/* Hide a chart's own title (it repeats the slide heading) without editing the copied PNG:
+   set --ar to the image's width / (height - title band). */
+.fig.crop-title img { aspect-ratio: var(--ar); object-fit: cover; object-position: bottom; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
 .side { display: flex; flex-direction: column; gap: 36px; }
 .kpi { display: flex; flex-direction: column; gap: 8px; }
 .kpi .num { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 56px; font-weight: 600; line-height: 1.05; color: var(--ink); letter-spacing: -2px; }
@@ -100,9 +105,8 @@ p, h1, h2, h3, ol { margin: 0; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; transform: translate(-50%, -50%); }
 #stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; visibility: hidden; }
 #stage > section.active { visibility: visible; }
-section aside { display: none; }
-.split img { height: auto; max-height: 600px; border-radius: 8px; }
 .backup-flag { position: absolute; top: 48px; right: 64px; font: 600 20px 'JetBrains Mono', monospace; color: var(--muted); letter-spacing: 2px; }
+section aside { display: none; }
 
 #bar { position: fixed; left: 0; right: 0; bottom: var(--notes-h, 0px); display: flex; align-items: center; gap: 12px;
   padding: 8px 14px; font: 13px/1.2 'IBM Plex Sans', system-ui, sans-serif; color: #c3cbda;

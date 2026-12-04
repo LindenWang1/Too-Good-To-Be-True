@@ -60,7 +60,7 @@
 <h2>Costs take most of the crypto edge</h2>
 </div>
 <div class="split">
-<img src="img/crypto_long_only_cost_curves.png" alt="Median in-sample Sharpe of five strategy families as the fee rises from 0 to 20 bps, with buy-and-hold at 1.04">
+<figure class="fig"><img src="img/crypto_long_only_cost_curves.png" alt="Median in-sample Sharpe of five strategy families as the fee rises from 0 to 20 bps, with buy-and-hold at 1.04"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num hot">1.22 → 0.53</p><p class="cap">Best family (moving-average crossover): free trading → realistic costs</p></div>
 <div class="kpi in" style="--i:1;"><p class="num">1.04</p><p class="cap">Buy-and-hold, the bar to beat</p></div>
@@ -93,7 +93,7 @@
 <h2>None pass the Deflated Sharpe test</h2>
 </div>
 <div class="split">
-<img src="img/crypto_long_only_funnel.png" alt="Funnel of crypto strategies: 1,820 tested, 986 significant before costs, 158 after costs, 0 pass the Deflated Sharpe test; placebo 1,820, 715, 19, 0">
+<figure class="fig"><img src="img/crypto_long_only_funnel.png" alt="Funnel of crypto strategies: 1,820 tested, 986 significant before costs, 158 after costs, 0 pass the Deflated Sharpe test; placebo 1,820, 715, 19, 0"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num hot">158 → 0</p><p class="cap">Significant after costs → pass the Deflated Sharpe test, which corrects for trying many settings</p></div>
 <div class="kpi in" style="--i:1;"><p class="num">19 → 0</p><p class="cap">Shuffled prices at the same stages (per copy)</p></div>
@@ -126,7 +126,7 @@
 <h2>Re-testing year by year: no skill beyond luck</h2>
 </div>
 <div class="split">
-<img src="img/crypto_long_only_walkforward.png" alt="Walk-forward chart, crypto 2022 to 2025: the past winner at realistic costs stays below buy-and-hold in every year">
+<figure class="fig crop-title" style="--ar: 1650 / 922;"><img src="img/crypto_long_only_walkforward.png" alt="Walk-forward chart, crypto 2022 to 2025: the past winner at realistic costs stays below buy-and-hold in every year"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">66% vs. 63%</p><p class="cap">Past winner beat the typical strategy: real vs. shuffled prices</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">0.24 vs. 0.98</p><p class="cap">Portfolio of winners vs. holding, out of sample</p></div>
@@ -142,7 +142,7 @@
 <h2>A famous rule, tested after it was published</h2>
 </div>
 <div class="split">
-<img src="img/case_study_faber_SPY.png" alt="Growth of one dollar in SPY, 2008 to 2025: Faber's 10-month rule avoids the 2008 crash but ends below buy-and-hold">
+<figure class="fig"><img src="img/case_study_faber_SPY.png" alt="Growth of one dollar in SPY, 2008 to 2025: Faber's 10-month rule avoids the 2008 crash but ends below buy-and-hold"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">23% vs. 48%</p><p class="cap">SPY worst loss: Faber's 10-month rule vs. holding, 2008–2025</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">8.1% vs. 11.0%</p><p class="cap">Return per year</p></div>
@@ -158,7 +158,7 @@
 <h2>Can a model pick the survivors? No.</h2>
 </div>
 <div class="split">
-<img src="img/crypto_long_only_model.png" alt="Out-of-sample Sharpe of the top 10% of picks by four scoring methods, at realistic costs and with free trading, against buy-and-hold at 0.77">
+<figure class="fig crop-title" style="--ar: 1710 / 833;"><img src="img/crypto_long_only_model.png" alt="Out-of-sample Sharpe of the top 10% of picks by four scoring methods, at realistic costs and with free trading, against buy-and-hold at 0.77"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">0.86 vs. 0.83</p><p class="cap">How well the in-sample Sharpe ranks survivors (AUC): real vs. shuffled prices</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">0.96 → 0.56</p><p class="cap">Boosted trees: fit vs. test, free trading. They overfit.</p></div>
@@ -216,7 +216,7 @@
 <h2>Isn't this just the $1M order size?</h2>
 </div>
 <div class="split">
-<img src="img/crypto_long_only_impact_sensitivity.png" alt="Median in-sample Sharpe of five families at impact coefficients 0.25, 0.5 and 1, all below buy-and-hold at 1.04">
+<figure class="fig"><img src="img/crypto_long_only_impact_sensitivity.png" alt="Median in-sample Sharpe of five families at impact coefficients 0.25, 0.5 and 1, all below buy-and-hold at 1.04"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">0.71</p><p class="cap">Best family at about $250k, still below buy-and-hold (0.53 at $1M, 0.27 at $4M)</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">0</p><p class="cap">Strategies passing the Deflated Sharpe test, at every size</p></div>
@@ -233,7 +233,7 @@
 <h2>ETFs: little edge to lose, and none survives</h2>
 </div>
 <div class="split">
-<img src="img/etf_funnel.png" alt="ETF funnel: 3,640 tested, 406 significant before costs, 249 after costs, 0 pass the Deflated Sharpe test">
+<figure class="fig"><img src="img/etf_funnel.png" alt="ETF funnel: 3,640 tested, 406 significant before costs, 249 after costs, 0 pass the Deflated Sharpe test"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">3,640 → 0</p><p class="cap">Tested → pass the Deflated Sharpe test</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">0.23 vs. 0.53</p><p class="cap">Best family at realistic costs vs. buy-and-hold, in-sample</p></div>
