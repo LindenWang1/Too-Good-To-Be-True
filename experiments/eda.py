@@ -105,7 +105,8 @@ def main():
     print(f"\n|ACF| above ~{se:.3f} is statistically distinguishable from zero at 95% (white-noise band).")
 
     # Figure: return autocorrelation by lag (momentum > 0, mean reversion < 0)
-    fig, ax = plt.subplots(figsize=(7, 4))
+    # Many assets (20 ETFs) make an inline legend cover the bars, so it goes outside on the right.
+    fig, ax = plt.subplots(figsize=(7 + (1.2 if n > 10 else 0), 4))
     lag_cols = [c for c in tab.columns if c.startswith("acf_r_")]
     x = np.arange(len(lag_cols))
     w = 0.8 / n
@@ -117,10 +118,11 @@ def main():
     ax.set_xlabel("Lag (bars)")
     ax.set_ylabel("Autocorrelation of returns")
     ax.set_title("Momentum (>0) or mean reversion (<0)? In-sample only")
-    ax.legend(frameon=False, fontsize=7, ncol=2)
+    ax.legend(frameon=False, fontsize=7, ncol=2 if n > 10 else 1,
+              loc="upper left", bbox_to_anchor=(1.01, 1.0))
     style(ax)
     fig.tight_layout()
-    fig.savefig(out / "return_autocorrelation.png", dpi=150)
+    fig.savefig(out / "return_autocorrelation.png", dpi=150, bbox_inches="tight")
 
     # Figure: zero-cost equity curves for the first asset
     first = next(iter(curves))
