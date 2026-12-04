@@ -6,8 +6,9 @@ trading strategies survive **realistic costs**, **multiple-testing correction**,
 
 *Linden Wang · Fall 2026*
 
-**Website:** https://lindenwang1.github.io/Too-Good-To-Be-True/ (Backtest Reality Check calculator and
-[results explorer](https://lindenwang1.github.io/Too-Good-To-Be-True/results.html))
+**Website:** https://lindenwang1.github.io/Too-Good-To-Be-True/ (Backtest Reality Check calculator,
+[results explorer](https://lindenwang1.github.io/Too-Good-To-Be-True/results.html) and
+[talk slides](https://lindenwang1.github.io/Too-Good-To-Be-True/slides/))
 
 ## Results
 
@@ -121,7 +122,7 @@ make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (de
 | Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`); luck baseline added after |
 | Backtest Reality Check (website demo) | Done; in `site/` |
 | Results explorer (website) | Done; `site/results.html` |
-| Final talk slides | In progress |
+| Final talk slides (website) | Done; `site/slides/` |
 | Engine v2 (running sums, multithreading), neural-network rung | Cut for time |
 
 Benchmark (5,000 bars, all costs on, my laptop): Python 118.6 ms vs. C++ 1.04 ms per backtest (114×);
@@ -151,7 +152,7 @@ tests/           77 unit tests
 notes/           data, EDA, case study, debugging log, costs, results (see notes/README.md)
 figures/         charts used on the slides and website (committed)
 site/            the website (published by .github/workflows/pages.yml):
-                 Reality Check calculator and results explorer (results.html)
+                 Reality Check calculator, results explorer (results.html), talk slides (slides/)
 ```
 
 ## References

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Too Good to Be True: final talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="slides.css">
+</head>
+<body>
+<!-- Every number on these slides comes from notes/results.md (tag results-final plus the luck baseline);
+     every chart is a copy of a file in figures/. Rebuild the copies with: cp figures/<name>.png site/slides/img/ -->
+<div id="viewport">
+<div id="stage">
+
+<section id="cover" data-min="5" class="dark">
+<p class="eyebrow">SAAS DATA FOUNDATIONS · FINAL PROJECT · FALL 2026</p>
+<div class="spacer"></div>
+<h1>Too Good to Be True</h1>
+<p class="lead">How many trading strategies that look profitable survive real costs, luck and new data?</p>
+<div class="spacer"></div>
+<p class="note">Linden Wang · github.com/LindenWang1/Too-Good-To-Be-True</p>
+<aside>About 20 seconds. Press L (or use the menu at the bottom) to switch between the 5, 8 and 12-minute versions. Short-talk guide: for 5 minutes keep cover, hook, costs, funnel, rejected, signal and takeaways. For about 8 minutes add setup, validation and limits. The full main deck is about 12 minutes. Backup slides at the end are for questions only.</aside>
+</section>
+
+<section id="hook" data-min="5" class="statement">
+<p class="eyebrow">CRYPTO, LONG-ONLY, REALISTIC COSTS</p>
+<div class="bignums">
+<div class="bn in" style="--i:0;"><p class="num">1,820</p><p class="cap">strategies tested</p></div>
+<div class="bn in" style="--i:1;"><p class="num">986</p><p class="cap">looked significant before costs</p></div>
+<div class="bn in" style="--i:2;"><p class="num">0</p><p class="cap">survived costs, the luck test and new data</p></div>
+</div>
+<div class="spacer"></div>
+<h2>This talk is about where the other 986 went.</h2>
+<aside>About 30 seconds. 1,820 = 182 settings of 5 rule families across 10 coins. 986 had a significant Sharpe in-sample with free trading. None passed the Deflated Sharpe test at realistic costs, so none reached the out-of-sample stage as a survivor.</aside>
+</section>
+
+<section id="setup" data-min="8">
+<div class="head">
+<p class="eyebrow">THE SETUP</p>
+<h2>262,080 backtests, sealed data, a placebo</h2>
+</div>
+<div class="row3">
+<div class="card in" style="--i:0;"><p class="tag">MARKETS</p><p class="text">10 Binance crypto pairs, hourly, 2019–2025. 20 US ETFs, daily, 2005–2025.</p></div>
+<div class="card in" style="--i:1;"><p class="tag">STRATEGIES</p><p class="text">5 rule families, trend and reversion, 182 settings each, run at 36 cost settings.</p></div>
+<div class="card in" style="--i:2;"><p class="tag">ENGINE</p><p class="text">C++ engine, 114× faster than its Python twin, with identical trades. 77 tests.</p></div>
+</div>
+<div class="grid2">
+<div class="card in" style="--i:3;"><p class="tag">SEALED TEST SET</p><p class="text">Out-of-sample data stayed sealed until the analysis plan was committed: crypto 2023–25, ETFs 2018–25.</p></div>
+<div class="card in" style="--i:4;"><p class="tag">PLACEBO</p><p class="text">The same tests on shuffled prices, 54,600 more backtests: what luck alone produces.</p></div>
+</div>
+<aside>About 60 seconds. Realistic costs mean real fee schedules, a bid-ask spread, square-root market impact for a $1M account, and one bar of delay. The placebo shuffles prices in blocks, which keeps each period's overall rise but removes any real pattern. Cut this slide for a 5-minute talk.</aside>
+</section>
+
+<section id="costs" data-min="5">
+<div class="head">
+<p class="eyebrow">1 · COSTS</p>
+<h2>Costs take most of the crypto edge</h2>
+</div>
+<div class="split">
+<img src="img/crypto_long_only_cost_curves.png" alt="Median in-sample Sharpe of five strategy families as the fee rises from 0 to 20 bps, with buy-and-hold at 1.04">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num hot">1.22 → 0.53</p><p class="cap">Best family (moving-average crossover): free trading → realistic costs</p></div>
+<div class="kpi in" style="--i:1;"><p class="num">1.04</p><p class="cap">Buy-and-hold, the bar to beat</p></div>
+<p class="note">Every other family turns negative at realistic costs. Chart: fee only; realistic costs add spread, impact and delay.</p>
+</div>
+</div>
+<aside>About 60 seconds. Crypto long-only, in-sample 2019–2022, median Sharpe across settings and coins. Even with free trading only the moving-average crossover beats holding, and only while fees stay at about 10 bps or less with no other costs.</aside>
+</section>
+
+<section id="impact" data-min="12" class="alt">
+<div class="head">
+<p class="eyebrow">1 · COSTS</p>
+<h2>Market impact is the biggest cost</h2>
+</div>
+<div class="bignums4">
+<div class="bn in" style="--i:0;"><p class="num hot">−0.72</p><p class="cap">Market impact</p></div>
+<div class="bn in" style="--i:1;"><p class="num">−0.34</p><p class="cap">10 bps fee</p></div>
+<div class="bn in" style="--i:2;"><p class="num">−0.04</p><p class="cap">Bid-ask spread</p></div>
+<div class="bn in" style="--i:3;"><p class="num">−0.04</p><p class="cap">One-bar delay</p></div>
+</div>
+<p class="note">Change in median Sharpe from each cost alone, crypto long-only, in-sample. The most-traded families lose most (rank correlation +0.90).</p>
+<div class="spacer"></div>
+<p class="verdict in" style="--i:4;"><b>Smaller account?</b> At a quarter of the order size (about $250k), the best family still reaches only 0.71, against buy-and-hold's 1.04.</p>
+<aside>About 45 seconds. Impact grows with the square root of order size, so a $1M account trading small coins pays a lot. The sensitivity check halved and doubled the impact coefficient: nothing passed the Deflated Sharpe test at any size. Backup slide has the chart. Cuttable.</aside>
+</section>
+
+<section id="funnel" data-min="5">
+<div class="head">
+<p class="eyebrow">2 · LUCK</p>
+<h2>None pass the Deflated Sharpe test</h2>
+</div>
+<div class="split">
+<img src="img/crypto_long_only_funnel.png" alt="Funnel of crypto strategies: 1,820 tested, 986 significant before costs, 158 after costs, 0 pass the Deflated Sharpe test; placebo 1,820, 715, 19, 0">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num hot">158 → 0</p><p class="cap">Significant after costs → pass the Deflated Sharpe test, which corrects for trying many settings</p></div>
+<div class="kpi in" style="--i:1;"><p class="num">19 → 0</p><p class="cap">Shuffled prices at the same stages (per copy)</p></div>
+<p class="note">Crypto long-only at realistic costs. ETFs: 249 → 0.</p>
+</div>
+</div>
+<aside>About 60 seconds. Trying 182 settings per coin guarantees some lucky winners. The Deflated Sharpe test raises the bar by how many tries were made and how different they were. Real data looks better than shuffled prices before the test, 158 against 19, but nothing clears it.</aside>
+</section>
+
+<section id="rejected" data-min="5" class="alt">
+<div class="head">
+<p class="eyebrow">2 · LUCK</p>
+<h2>Were the rejections right? Compare with holding.</h2>
+</div>
+<table class="data">
+<tr><th>Out of sample, realistic costs</th><th>Crypto</th><th>ETFs</th></tr>
+<tr><td>Median strategy, Sharpe</td><td class="n">−0.15</td><td class="n">0.01</td></tr>
+<tr><td>Buy-and-hold, Sharpe</td><td class="n">0.77</td><td class="n">0.56</td></tr>
+<tr><td>Rejected strategies that beat holding</td><td class="n">0 of 158</td><td class="n">15 of 249</td></tr>
+<tr><td>Rejected strategies positive: real vs. shuffled</td><td class="n">65% vs. 57%</td><td class="n">57% vs. 77%</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="verdict in" style="--i:0;">Yes. In crypto none of the rejected strategies beat holding; in ETFs real prices did worse than shuffled ones.</p>
+<aside>About 45 seconds. Out of sample: crypto 2023–2025, ETFs 2018–2025, never used to pick anything. Crypto here is long-only, the realistic setting for Binance spot. The 0 of 158 holds at the $1M setting; at about $250k, 5 of 328 did (see limits).</aside>
+</section>
+
+<section id="validation" data-min="8">
+<div class="head">
+<p class="eyebrow">2 · LUCK</p>
+<h2>Re-testing year by year: no skill beyond luck</h2>
+</div>
+<div class="split">
+<img src="img/crypto_long_only_walkforward.png" alt="Walk-forward chart, crypto 2022 to 2025: the past winner at realistic costs stays below buy-and-hold in every year">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num">66% vs. 63%</p><p class="cap">Past winner beat the typical strategy: real vs. shuffled prices</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">0.24 vs. 0.98</p><p class="cap">Portfolio of winners vs. holding, out of sample</p></div>
+<p class="note">Crypto long-only at realistic costs. Each year, the winner is picked on all earlier years.</p>
+</div>
+</div>
+<aside>About 60 seconds. If picking the past winner showed skill, it would beat the typical strategy more often on real prices than on shuffled ones. It doesn't: 66% against 63%. A portfolio of every coin's winner reached a Sharpe of 0.24, while holding the same coins reached 0.98. Cuttable for 5 minutes.</aside>
+</section>
+
+<section id="faber" data-min="12" class="alt">
+<div class="head">
+<p class="eyebrow">OUTSIDE CHECK · PRE-REGISTERED</p>
+<h2>A famous rule, tested after it was published</h2>
+</div>
+<div class="split">
+<img src="img/case_study_faber_SPY.png" alt="Growth of one dollar in SPY, 2008 to 2025: Faber's 10-month rule avoids the 2008 crash but ends below buy-and-hold">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num">23% vs. 48%</p><p class="cap">SPY worst loss: Faber's 10-month rule vs. holding, 2008–2025</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">8.1% vs. 11.0%</p><p class="cap">Return per year</p></div>
+<p class="note">Passes all three pre-set criteria, but from 2010 its worst loss matches holding's (23.1% vs. 23.9%). Month-end closes.</p>
+</div>
+</div>
+<aside>About 60 seconds. Mebane Faber published this rule in 2006: hold an asset only while it is above its 10-month average. Every year since is data he could not have fitted. The criteria were committed before any code ran. It passes, but the pass comes from avoiding the 2008–09 crash; it works like insurance and costs return. Cuttable for 5 minutes.</aside>
+</section>
+
+<section id="model" data-min="12">
+<div class="head">
+<p class="eyebrow">3 · PREDICTION</p>
+<h2>Can a model pick the survivors? No.</h2>
+</div>
+<div class="split">
+<img src="img/crypto_long_only_model.png" alt="Out-of-sample Sharpe of the top 10% of picks by four scoring methods, at realistic costs and with free trading, against buy-and-hold at 0.77">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num">0.86 vs. 0.83</p><p class="cap">How well the in-sample Sharpe ranks survivors (AUC): real vs. shuffled prices</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">0.96 → 0.56</p><p class="cap">Boosted trees: fit vs. test, free trading. They overfit.</p></div>
+<p class="note">No model beats the plain in-sample Sharpe by more than shuffled prices allow. Dashed line: buy-and-hold, 0.77.</p>
+</div>
+</div>
+<aside>About 60 seconds. The models were trained only on data from before the test period. At realistic costs every score ranks survivors well, but just as well on shuffled prices: cheap strategies lose less to costs either way. Logistic regression came closest, better on 8 of 10 coins, but did as well on shuffled prices, 7 of 10. Cuttable for 5 minutes.</aside>
+</section>
+
+<section id="signal" data-min="5" class="dark">
+<div class="head">
+<p class="eyebrow">WHAT SURVIVES · FREE TRADING</p>
+<h2>The one real signal: crypto trend</h2>
+</div>
+<div class="grid2">
+<div class="card in" style="--i:0;"><p class="tag">BEATS HOLDING MORE THAN LUCK</p><p class="text">Of the strategies that pass the Deflated Sharpe test, <b>55%</b> beat buy-and-hold out of sample, against <b>22%</b> on shuffled prices.</p></div>
+<div class="card in" style="--i:1;"><p class="tag">BUT NOT CLEARLY BETTER THAN HOLDING</p><p class="text">Portfolio of winners: Sharpe <b>1.47</b> vs. holding <b>0.98</b>. The edge (+0.49) could be noise: range −0.00 to 1.03.</p></div>
+</div>
+<p class="verdict in" style="--i:2;">Real, but small: it beat holding on 6 of 10 coins, mostly where holding did poorly. And it needs free trading.</p>
+<p class="note">Crypto long-only, free trading, out of sample 2023–2025. Passing the test alone shows little here: shuffled prices pass too (341 per copy vs. 457 real).</p>
+<aside>About 60 seconds. With free trading the Deflated Sharpe test passes many strategies, real and shuffled, because crypto rose. What shuffled prices can't copy is beating buy-and-hold: 252 of 457 real passers did, against 75 of 341 per shuffled copy. DOGE alone gave 93 of the 252. The portfolio bootstrap is the fair test, and it puts the edge over holding right at the edge of noise.</aside>
+</section>
+
+<section id="limits" data-min="8" class="alt">
+<div class="head">
+<p class="eyebrow">LIMITS</p>
+<h2>What this can't tell you</h2>
+</div>
+<div class="grid2">
+<div class="card in" style="--i:0;"><p class="tag">ONE TEST WINDOW</p><p class="text">Crypto is tested out of sample on 2023–2025 only, mostly a rising market.</p></div>
+<div class="card in" style="--i:1;"><p class="tag">COINS PICKED WITH HINDSIGHT</p><p class="text">The 10 coins are today's large ones. That flatters buy-and-hold.</p></div>
+<div class="card in" style="--i:2;"><p class="tag">COSTS ARE MODELED</p><p class="text">Real fee schedules, but spreads and impact come from published models, not real fills.</p></div>
+<div class="card in" style="--i:3;"><p class="tag">SMALLER ACCOUNTS</p><p class="text">At about $250k, 5 of 328 rejected strategies beat holding, against 1 of 411 on shuffled prices: thin evidence (p = 0.06).</p></div>
+</div>
+<aside>About 45 seconds. Say these plainly; they are the honest edges of the result. The last card was a criterion set before the run, and it tripped at the smallest account size. The simplest way to choose, each coin's in-sample winner, picked none of those 5.</aside>
+</section>
+
+<section id="takeaways" data-min="5" class="statement">
+<p class="eyebrow">TAKEAWAYS</p>
+<h2>Before trusting a backtest, ask three questions</h2>
+<ol class="qs">
+<li>After real costs, is anything left?</li>
+<li>Does it beat shuffled prices, not just zero?</li>
+<li>Does it beat simply holding?</li>
+</ol>
+<div class="spacer"></div>
+<p class="links"><a href="https://github.com/LindenWang1/Too-Good-To-Be-True">github.com/LindenWang1/Too-Good-To-Be-True</a><br><a href="../">lindenwang1.github.io/Too-Good-To-Be-True</a><br>Every number: notes/results.md, tag results-final</p>
+<aside>About 30 seconds. In this study almost nothing passed all three. The website calculator applies the first two ideas to any backtest: the fee where it breaks even, and a Sharpe adjusted for how many variants were tried. Then take questions.</aside>
+</section>
+
+<section id="b-impact" data-backup="1" class="alt">
+<p class="backup-flag">BACKUP</p>
+<div class="head">
+<p class="eyebrow">BACKUP · IMPACT SENSITIVITY</p>
+<h2>Isn't this just the $1M order size?</h2>
+</div>
+<div class="split">
+<img src="img/crypto_long_only_impact_sensitivity.png" alt="Median in-sample Sharpe of five families at impact coefficients 0.25, 0.5 and 1, all below buy-and-hold at 1.04">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num">0.71</p><p class="cap">Best family at about $250k, still below buy-and-hold (0.53 at $1M, 0.27 at $4M)</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">0</p><p class="cap">Strategies passing the Deflated Sharpe test, at every size</p></div>
+<p class="note">Halving or doubling the impact coefficient: nothing passes, and the best family stays below buy-and-hold (1.04).</p>
+</div>
+</div>
+<aside>For questions. The impact coefficient k = 0.25 gives the same impact per trade as a $250k account at the main setting; k = 1.0 is about $4M. The out-of-sample median strategy stays below holding at every size (−0.08, −0.15, −0.22 vs. 0.77). The criteria were committed before the run.</aside>
+</section>
+
+<section id="b-etf" data-backup="1">
+<p class="backup-flag">BACKUP</p>
+<div class="head">
+<p class="eyebrow">BACKUP · ETFS</p>
+<h2>ETFs: little edge to lose, and none survives</h2>
+</div>
+<div class="split">
+<img src="img/etf_funnel.png" alt="ETF funnel: 3,640 tested, 406 significant before costs, 249 after costs, 0 pass the Deflated Sharpe test">
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num">3,640 → 0</p><p class="cap">Tested → pass the Deflated Sharpe test</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">0.23 vs. 0.53</p><p class="cap">Best family at realistic costs vs. buy-and-hold, in-sample</p></div>
+<p class="note">20 US ETFs, daily. Shuffled prices: 0.8 per copy pass, a luck rate the test allows for.</p>
+</div>
+</div>
+<aside>For questions. ETF costs are small (impact about −0.07), but there was little edge before costs: every family trails buy-and-hold even with free trading.</aside>
+</section>
+
+<section id="b-breakeven" data-backup="1" class="alt">
+<p class="backup-flag">BACKUP</p>
+<div class="head">
+<p class="eyebrow">BACKUP · BREAK-EVEN FEES</p>
+<h2>How high can the fee go before a family loses money?</h2>
+</div>
+<table class="data">
+<tr><th>Family (bps per side)</th><th>Crypto long-only</th><th>Crypto long-short</th><th>ETFs</th></tr>
+<tr><td>Moving-average crossover</td><td class="n">&gt; 20</td><td class="n">&gt; 20</td><td class="n">&gt; 20</td></tr>
+<tr><td>Time-series momentum</td><td class="n">&gt; 20</td><td class="n">13.4</td><td class="n">11.1</td></tr>
+<tr><td>Donchian breakout</td><td class="n">15.7</td><td class="n">7.7</td><td class="n">loses at 0</td></tr>
+<tr><td>RSI reversion</td><td class="n">8.6</td><td class="n">loses at 0</td><td class="n">8.1</td></tr>
+<tr><td>Z-score reversion</td><td class="n">6.4</td><td class="n">loses at 0</td><td class="n">9.4</td></tr>
+</table>
+<p class="note">Fee only, median configuration, in-sample. Breaking even means a Sharpe above zero, not above buy-and-hold. Binance's regular fee is 10 bps; US ETF commissions are 0.</p>
+<aside>For questions.</aside>
+</section>
+
+</div>
+</div>
+<div id="progress"></div>
+<div id="bar">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <span id="count"></span>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+  <span class="grow"></span>
+  <label>Talk <select id="length" aria-label="Talk length">
+    <option value="5">5 min</option><option value="8">8 min</option><option value="12">12 min</option>
+  </select></label>
+  <button id="backups"></button>
+  <button id="notesBtn">Notes (N)</button>
+  <button id="full">Full screen (F)</button>
+  <button id="helpBtn">?</button>
+</div>
+<div id="notes" aria-live="polite"></div>
+<div id="help"><div>
+  <p><b>Keys</b></p>
+  <p><kbd>&rarr;</kbd> <kbd>Space</kbd> next &nbsp; <kbd>&larr;</kbd> previous &nbsp; <kbd>Home</kbd> <kbd>End</kbd></p>
+  <p><kbd>N</kbd> speaker notes with timings &nbsp; <kbd>F</kbd> full screen</p>
+  <p><kbd>L</kbd> cycle talk length (5, 8, 12 min) &nbsp; <kbd>B</kbd> backup slides on or off</p>
+  <p>Links: <code>?length=8</code>, <code>?notes=1</code>, <code>#funnel</code>. Print to PDF for a handout.</p>
+</div></div>
+<script src="slides.js"></script>
+</body>
+</html>
