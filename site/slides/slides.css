@@ -108,7 +108,10 @@ p, h1, h2, h3, ol { margin: 0; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; transform: translate(-50%, -50%); }
 #stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; visibility: hidden; }
 #stage > section.active { visibility: visible; }
-.backup-flag { position: absolute; top: 48px; right: 64px; font: 600 20px 'JetBrains Mono', monospace; color: var(--muted); letter-spacing: 2px; }
+.foot { position: absolute; left: 128px; right: 128px; bottom: 48px; display: flex; justify-content: space-between;
+  font: 400 18px 'JetBrains Mono', monospace; letter-spacing: 1px; color: var(--muted); }
+section.dark .foot { color: #8C97AD; }
+section.statement .foot { color: var(--navy); opacity: .7; }
 section aside { display: none; }
 
 #bar { position: fixed; left: 0; right: 0; bottom: var(--notes-h, 0px); display: flex; align-items: center; gap: 12px;

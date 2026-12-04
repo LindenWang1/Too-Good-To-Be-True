@@ -15,6 +15,16 @@
     deck = all.filter(s => s.dataset.backup ? backups : +(s.dataset.min || 12) <= length);
     document.getElementById("length").value = String(length);
     document.getElementById("backups").textContent = backups ? "Backups on" : "Backups off";
+    // Footer with the page number of this talk length; backups are marked instead of numbered.
+    const main = deck.filter(x => !x.dataset.backup);
+    all.forEach(x => x.querySelector(":scope > .foot")?.remove());
+    deck.forEach(x => {
+      if (x.id === "cover") return;
+      const f = document.createElement("p");
+      f.className = "foot";
+      f.innerHTML = `<span>Too Good to Be True</span><span>${x.dataset.backup ? "BACKUP" : `${main.indexOf(x) + 1} / ${main.length}`}</span>`;
+      x.append(f);
+    });
   }
 
   function fit() {
