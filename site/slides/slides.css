@@ -68,6 +68,9 @@ section.statement .note { color: var(--navy); }
 .bignums4 .bn .num { font-size: 104px; color: var(--ink); }
 .bignums4 .bn .num.hot { color: var(--accent-text); }
 .bignums4 .bn .cap { font-size: 28px; color: var(--body); }
+/* bar under a number, length proportional to its size (--w = value / largest) */
+.mag { display: block; height: 14px; width: calc(var(--w) * 100%); min-width: 10px; border-radius: 3px; background: var(--ink); }
+.mag.hot { background: var(--accent); }
 
 /* cards */
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
