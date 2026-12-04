@@ -27,6 +27,7 @@
 
 <section id="hook" data-min="5" class="statement">
 <p class="eyebrow">CRYPTO, LONG-ONLY, REALISTIC COSTS</p>
+<div class="spacer"></div>
 <div class="bignums">
 <div class="bn in" style="--i:0;"><p class="num">1,820</p><p class="cap">strategies tested</p></div>
 <div class="bn in" style="--i:1;"><p class="num">986</p><p class="cap">looked significant before costs</p></div>
@@ -42,6 +43,7 @@
 <p class="eyebrow">THE SETUP</p>
 <h2>262,080 backtests, sealed data, a placebo</h2>
 </div>
+<div class="fill">
 <div class="row3">
 <div class="card in" style="--i:0;"><p class="tag">MARKETS</p><p class="text">10 Binance crypto pairs, hourly, 2019–2025. 20 US ETFs, daily, 2005–2025.</p></div>
 <div class="card in" style="--i:1;"><p class="tag">STRATEGIES</p><p class="text">5 rule families, trend and reversion, 182 settings each, run at 36 cost settings.</p></div>
@@ -50,6 +52,7 @@
 <div class="grid2">
 <div class="card in" style="--i:3;"><p class="tag">SEALED TEST SET</p><p class="text">Out-of-sample data stayed sealed until the analysis plan was committed: crypto 2023–25, ETFs 2018–25.</p></div>
 <div class="card in" style="--i:4;"><p class="tag">PLACEBO</p><p class="text">The same tests on shuffled prices, 54,600 more backtests: what luck alone produces.</p></div>
+</div>
 </div>
 <aside>About 60 seconds. Realistic costs mean real fee schedules, a bid-ask spread, square-root market impact for a $1M account, and one bar of delay. The placebo shuffles prices in blocks, which keeps each period's overall rise but removes any real pattern. Cut this slide for a 5-minute talk.</aside>
 </section>
@@ -75,6 +78,7 @@
 <p class="eyebrow">1 · COSTS</p>
 <h2>Market impact is the biggest cost</h2>
 </div>
+<div class="fill">
 <div class="bignums4">
 <div class="bn in" style="--i:0;"><p class="num hot">−0.72</p><p class="cap">Market impact</p></div>
 <div class="bn in" style="--i:1;"><p class="num">−0.34</p><p class="cap">10 bps fee</p></div>
@@ -82,8 +86,8 @@
 <div class="bn in" style="--i:3;"><p class="num">−0.04</p><p class="cap">One-bar delay</p></div>
 </div>
 <p class="note">Change in median Sharpe from each cost alone, crypto long-only, in-sample. The most-traded families lose most (rank correlation +0.90).</p>
-<div class="spacer"></div>
 <p class="verdict in" style="--i:4;"><b>Smaller account?</b> At a quarter of the order size (about $250k), the best family still reaches only 0.71, against buy-and-hold's 1.04.</p>
+</div>
 <aside>About 45 seconds. Impact grows with the square root of order size, so a $1M account trading small coins pays a lot. The sensitivity check halved and doubled the impact coefficient: nothing passed the Deflated Sharpe test at any size. Backup slide has the chart. Cuttable.</aside>
 </section>
 
@@ -108,6 +112,7 @@
 <p class="eyebrow">2 · LUCK</p>
 <h2>Were the rejections right? Compare with holding.</h2>
 </div>
+<div class="fill">
 <table class="data">
 <tr><th>Out of sample, realistic costs</th><th>Crypto</th><th>ETFs</th></tr>
 <tr><td>Median strategy, Sharpe</td><td class="n">−0.15</td><td class="n">0.01</td></tr>
@@ -115,8 +120,8 @@
 <tr><td>Rejected strategies that beat holding</td><td class="n">0 of 158</td><td class="n">15 of 249</td></tr>
 <tr><td>Rejected strategies positive: real vs. shuffled</td><td class="n">65% vs. 57%</td><td class="n">57% vs. 77%</td></tr>
 </table>
-<div class="spacer"></div>
 <p class="verdict in" style="--i:0;">Yes. In crypto none of the rejected strategies beat holding; in ETFs real prices did worse than shuffled ones.</p>
+</div>
 <aside>About 45 seconds. Out of sample: crypto 2023–2025, ETFs 2018–2025, never used to pick anything. Crypto here is long-only, the realistic setting for Binance spot. The 0 of 158 holds at the $1M setting; at about $250k, 5 of 328 did (see limits).</aside>
 </section>
 
@@ -173,12 +178,14 @@
 <p class="eyebrow">WHAT SURVIVES · FREE TRADING</p>
 <h2>The one real signal: crypto trend</h2>
 </div>
+<div class="fill">
 <div class="grid2">
 <div class="card in" style="--i:0;"><p class="tag">BEATS HOLDING MORE THAN LUCK</p><p class="text">Of the strategies that pass the Deflated Sharpe test, <b>55%</b> beat buy-and-hold out of sample, against <b>22%</b> on shuffled prices.</p></div>
 <div class="card in" style="--i:1;"><p class="tag">BUT NOT CLEARLY BETTER THAN HOLDING</p><p class="text">Portfolio of winners: Sharpe <b>1.47</b> vs. holding <b>0.98</b>. The edge (+0.49) could be noise: range −0.00 to 1.03.</p></div>
 </div>
 <p class="verdict in" style="--i:2;">Real, but small: it beat holding on 6 of 10 coins, mostly where holding did poorly. And it needs free trading.</p>
 <p class="note">Crypto long-only, free trading, out of sample 2023–2025. Passing the test alone shows little here: shuffled prices pass too (341 per copy vs. 457 real).</p>
+</div>
 <aside>About 60 seconds. With free trading the Deflated Sharpe test passes many strategies, real and shuffled, because crypto rose. What shuffled prices can't copy is beating buy-and-hold: 252 of 457 real passers did, against 75 of 341 per shuffled copy. DOGE alone gave 93 of the 252. The portfolio bootstrap is the fair test, and it puts the edge over holding right at the edge of noise.</aside>
 </section>
 
@@ -187,11 +194,13 @@
 <p class="eyebrow">LIMITS</p>
 <h2>What this can't tell you</h2>
 </div>
+<div class="fill">
 <div class="grid2">
 <div class="card in" style="--i:0;"><p class="tag">ONE TEST WINDOW</p><p class="text">Crypto is tested out of sample on 2023–2025 only, mostly a rising market.</p></div>
 <div class="card in" style="--i:1;"><p class="tag">COINS PICKED WITH HINDSIGHT</p><p class="text">The 10 coins are today's large ones. That flatters buy-and-hold.</p></div>
 <div class="card in" style="--i:2;"><p class="tag">COSTS ARE MODELED</p><p class="text">Real fee schedules, but spreads and impact come from published models, not real fills.</p></div>
 <div class="card in" style="--i:3;"><p class="tag">SMALLER ACCOUNTS</p><p class="text">At about $250k, 5 of 328 rejected strategies beat holding, against 1 of 411 on shuffled prices: thin evidence (p = 0.06).</p></div>
+</div>
 </div>
 <aside>About 45 seconds. Say these plainly; they are the honest edges of the result. The last card was a criterion set before the run, and it tripped at the smallest account size. The simplest way to choose, each coin's in-sample winner, picked none of those 5.</aside>
 </section>
@@ -249,6 +258,7 @@
 <p class="eyebrow">BACKUP · BREAK-EVEN FEES</p>
 <h2>How high can the fee go before a family loses money?</h2>
 </div>
+<div class="fill">
 <table class="data">
 <tr><th>Family (bps per side)</th><th>Crypto long-only</th><th>Crypto long-short</th><th>ETFs</th></tr>
 <tr><td>Moving-average crossover</td><td class="n">&gt; 20</td><td class="n">&gt; 20</td><td class="n">&gt; 20</td></tr>
@@ -258,6 +268,7 @@
 <tr><td>Z-score reversion</td><td class="n">6.4</td><td class="n">loses at 0</td><td class="n">9.4</td></tr>
 </table>
 <p class="note">Fee only, median configuration, in-sample. Breaking even means a Sharpe above zero, not above buy-and-hold. Binance's regular fee is 10 bps; US ETF commissions are 0.</p>
+</div>
 <aside>For questions.</aside>
 </section>
 
