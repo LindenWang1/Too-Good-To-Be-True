@@ -37,13 +37,16 @@ h2 { font-size: 60px; font-weight: 600; line-height: 1.1; color: var(--ink); let
 h3 { font-size: 32px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 section.dark h1, section.dark h2, section.dark h3 { color: var(--paper); }
 
+h1, h2, .lead { text-wrap: balance; }
+.cap, .note, .text, .verdict, td { text-wrap: pretty; }
 .head { display: flex; flex-direction: column; gap: 16px; }
-.lead { font-size: 44px; line-height: 1.3; }
+.lead { font-size: 44px; line-height: 1.3; max-width: 1400px; }
 .body { font-size: 32px; line-height: 1.4; }
 .note { font-size: 24px; line-height: 1.4; color: var(--muted); }
 section.dark .note { color: var(--soft); }
 section.statement .note { color: var(--navy); }
 .spacer { flex: 1; }
+.nw { white-space: nowrap; }
 
 /* chart + takeaways: the row takes the space left under the heading and centers in it */
 .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1100px 1fr; gap: 56px; align-items: center; }
@@ -94,11 +97,15 @@ section.dark .card .tag { color: #F08A4B; }
 section.dark .card .text { color: var(--paper); }
 section.dark .verdict { background: #22314F; color: var(--paper); }
 
-ol.qs { padding-left: 1.3em; font-size: 60px; line-height: 1.35; color: var(--navy); font-weight: 600; }
+ol.qs { list-style: none; padding: 0; counter-reset: q; display: flex; flex-direction: column; gap: 24px;
+  font-size: 60px; line-height: 1.2; color: var(--navy); font-weight: 600; }
+ol.qs li { counter-increment: q; display: grid; grid-template-columns: 96px 1fr; align-items: baseline; }
+ol.qs li::before { content: counter(q, decimal-leading-zero); font: 600 40px 'JetBrains Mono', monospace; opacity: .6; }
 .links { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.6; color: var(--navy); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 section.active .in { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@media (prefers-reduced-motion: reduce) { section.active .in { animation: none; } }
 
 /* ---- web app shell (everything above is the slide design) ---- */
 * { box-sizing: border-box; }

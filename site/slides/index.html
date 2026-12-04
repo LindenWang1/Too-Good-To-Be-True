@@ -101,7 +101,7 @@
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num hot">158 → 0</p><p class="cap">Significant after costs → pass the Deflated Sharpe test, which corrects for trying many settings</p></div>
 <div class="kpi in" style="--i:1;"><p class="num">19 → 0</p><p class="cap">Shuffled prices at the same stages (per copy)</p></div>
-<p class="note">Crypto long-only at realistic costs. ETFs: 249 → 0.</p>
+<p class="note">Crypto long-only at realistic costs. ETFs: 249&nbsp;→&nbsp;0.</p>
 </div>
 </div>
 <aside>About 60 seconds. Trying 182 settings per coin guarantees some lucky winners. The Deflated Sharpe test raises the bar by how many tries were made and how different they were. Real data looks better than shuffled prices before the test, 158 against 19, but nothing clears it.</aside>
@@ -209,9 +209,9 @@
 <p class="eyebrow">TAKEAWAYS</p>
 <h2>Before trusting a backtest, ask three questions</h2>
 <ol class="qs">
-<li>After real costs, is anything left?</li>
-<li>Does it beat shuffled prices, not just zero?</li>
-<li>Does it beat simply holding?</li>
+<li class="in" style="--i:0;">After real costs, is anything left?</li>
+<li class="in" style="--i:1;">Does it beat shuffled prices, not just zero?</li>
+<li class="in" style="--i:2;">Does it beat simply holding?</li>
 </ol>
 <div class="spacer"></div>
 <p class="links"><a href="https://github.com/LindenWang1/Too-Good-To-Be-True">github.com/LindenWang1/Too-Good-To-Be-True</a><br><a href="../">lindenwang1.github.io/Too-Good-To-Be-True</a><br>Every number: notes/results.md, tag results-final</p>
@@ -226,7 +226,7 @@
 <div class="split">
 <figure class="fig"><img src="img/crypto_long_only_impact_sensitivity.png" alt="Median in-sample Sharpe of five families at impact coefficients 0.25, 0.5 and 1, all below buy-and-hold at 1.04"></figure>
 <div class="side">
-<div class="kpi in" style="--i:0;"><p class="num">0.71</p><p class="cap">Best family at about $250k, still below buy-and-hold (0.53 at $1M, 0.27 at $4M)</p></div>
+<div class="kpi in" style="--i:0;"><p class="num">0.71</p><p class="cap">Best family at about $250k, still below <span class="nw">buy-and-hold</span> (0.53 at $1M, 0.27 at $4M)</p></div>
 <div class="kpi in" style="--i:1;"><p class="num hot">0</p><p class="cap">Strategies passing the Deflated Sharpe test, at every size</p></div>
 <p class="note">Halving or doubling the impact coefficient: nothing passes, and the best family stays below buy-and-hold (1.04).</p>
 </div>
@@ -243,7 +243,7 @@
 <figure class="fig"><img src="img/etf_funnel.png" alt="ETF funnel: 3,640 tested, 406 significant before costs, 249 after costs, 0 pass the Deflated Sharpe test"></figure>
 <div class="side">
 <div class="kpi in" style="--i:0;"><p class="num">3,640 → 0</p><p class="cap">Tested → pass the Deflated Sharpe test</p></div>
-<div class="kpi in" style="--i:1;"><p class="num hot">0.23 vs. 0.53</p><p class="cap">Best family at realistic costs vs. buy-and-hold, in-sample</p></div>
+<div class="kpi in" style="--i:1;"><p class="num hot">0.23 vs. 0.53</p><p class="cap">Best family at realistic costs vs. <span class="nw">buy-and-hold</span>, in-sample</p></div>
 <p class="note">20 US ETFs, daily. Shuffled prices: 0.8 per copy pass, a luck rate the test allows for.</p>
 </div>
 </div>
