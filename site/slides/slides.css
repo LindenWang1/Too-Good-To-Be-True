@@ -1,6 +1,8 @@
 /* Slide design for the final talk: a 1920 x 1080 stage, scaled to fit the window by slides.js.
-   Style: a data-report deck. White slides with soft cards, navy for act openings and key moments, one statement per slide.
-   Type: Inter for titles, text and big numbers; JetBrains Mono for labels, values and sources.
+   Style: a data-report deck in the SAAS theme. White slides with soft cards, navy for act openings and key moments,
+   one statement per slide. The SAAS mark, wordmark and cyan-to-violet gradient (header, progress bar) brand every slide.
+   Type: Instrument Serif, with blue italics, for the cover and statement titles; Inter for content titles, text and big
+   numbers; JetBrains Mono for labels, values and sources.
    Colour has one meaning throughout:
      blue  = the result on real prices          gray  = shuffled prices (the placebo) or other options
      teal  = simply holding, the benchmark      amber = the answer, a loss or a warning ("o" in class names)
@@ -14,9 +16,9 @@
   --ink: #1E2A4A;
   --body: #4A5368;
   --muted: #6E778B;
-  --blue: #4A78BD;
-  --blue-ink: #3A66A8;
-  --blue-soft: #93B8EC;
+  --blue: #3A7BD5;
+  --blue-ink: #0167BC;
+  --blue-soft: #8DB8F5;
   --teal: #4FA39B;
   --teal-ink: #2E7D75;
   --amber: #E0A43A;
@@ -28,6 +30,9 @@
   --d-body: #BCC4D6;
   --d-muted: #8E99B3;
   --title: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --saas: linear-gradient(90deg, #00B6D6, #4A8BFB 50%, #6C5AFC 78%, #9962FD);
+  --saas-blue: #0167BC;
   --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'JetBrains Mono', 'Courier New', monospace;
 }
@@ -54,28 +59,39 @@ section.accent { background: var(--amber); color: var(--navy); }
 /* ---------- header: the talk's sections, with the current one marked ---------- */
 .head { position: absolute; left: 140px; right: 140px; top: 52px; display: flex; justify-content: space-between; align-items: center;
   font: 600 18px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--gray-ink); }
-.head .deck { display: flex; align-items: center; gap: 14px; color: var(--ink); }
-.head .deck::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--amber); }
+.head .deck { display: flex; align-items: center; gap: 18px; color: var(--muted); text-transform: none; letter-spacing: 0; font: 500 22px var(--sans); }
+.head .logo { display: flex; align-items: center; gap: 10px; font: 800 24px var(--sans); letter-spacing: 0.6px; color: var(--ink); }
+.head .logo svg { width: 46px; height: 28px; display: block; }
+.head .deck i { width: 2px; height: 26px; background: var(--line); }
 .head ol { list-style: none; display: flex; gap: 34px; margin: 0; padding: 0; }
 .head li { padding-bottom: 8px; border-bottom: 4px solid transparent; }
-.head li.on { color: var(--ink); border-bottom-color: var(--amber); }
+.head li.on { color: var(--ink); border-image: var(--saas) 1; }
 section.dark .head, section.dark .head .deck { color: var(--d-muted); }
-section.dark .head .deck { color: var(--d-text); }
-section.dark .head li.on { color: var(--d-text); }
-section.accent .head, section.accent .head .deck, section.accent .head li.on { color: var(--navy); }
-section.accent .head .deck::before { background: var(--navy); }
-section.accent .head li.on { border-bottom-color: var(--navy); }
+section.dark .head .logo, section.dark .head li.on { color: var(--d-text); }
+section.dark .head .deck i { background: #34426B; }
+section.accent .head, section.accent .head .deck, section.accent .head .logo, section.accent .head li.on { color: var(--navy); }
+section.accent .head .deck i { background: rgba(30, 42, 74, .3); }
+section.accent .head li.on { border-image: none; border-bottom-color: var(--navy); }
+
+/* progress along the bottom edge, in the SAAS gradient */
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(120, 135, 160, .16); }
+.prog i { display: block; height: 100%; width: var(--p); background: var(--saas); }
 
 /* ---------- kicker and title: every slide states its takeaway as a sentence ---------- */
-.kicker { font: 600 22px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--amber-ink); margin-bottom: -14px; }
-section.dark .kicker { color: var(--amber); }
+.kicker { font: 600 22px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--saas-blue); margin-bottom: -14px; }
+section.dark .kicker { color: var(--blue-soft); }
 section.accent .kicker { color: var(--navy); }
 h1, h2 { font-family: var(--title); font-weight: 800; color: var(--ink); letter-spacing: -1.6px; text-wrap: balance; }
 h1 { font-size: 150px; line-height: 0.98; letter-spacing: -5px; }
 h2 { font-size: 64px; line-height: 1.12; max-width: 1580px; }
 h2.narrow { max-width: 1300px; }
 section.dark h1, section.dark h2 { color: var(--d-text); }
-section.accent h2 { color: var(--navy); font-size: 86px; line-height: 1.06; letter-spacing: -2.5px; max-width: 1520px; }
+section.accent h2 { color: var(--navy); font: 400 112px/1.02 var(--serif); letter-spacing: -1px; max-width: 1560px; }
+/* serif display titles: the cover, act openings, the one-line story and the close; italics carry the SAAS blue */
+.serif { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: -0.5px !important; }
+h1 em, h2 em { font-style: italic; color: var(--saas-blue); }
+section.dark h1 em, section.dark h2 em { color: #7DB6FF; }
+section.accent h2 em { color: var(--navy); }
 .lede { font-size: 34px; line-height: 1.45; color: var(--body); max-width: 1400px; text-wrap: pretty; }
 section.dark .lede { color: var(--d-body); }
 section.accent .lede { color: #3A2E12; max-width: 1340px; }
@@ -93,8 +109,13 @@ section.dark b { color: var(--d-text); }
 .cover { display: grid; grid-template-columns: 1fr 700px; gap: 60px; align-items: end; flex: 1; }
 .cover .kicker { margin-bottom: 34px; }
 .cover h1 { margin-bottom: 44px; }
-.cover .lede { font-size: 36px; max-width: 880px; color: var(--d-body); }
-.cover .byline { margin-top: 70px; font: 500 22px var(--mono); letter-spacing: 1px; color: var(--d-muted); }
+.cover .lede { font-size: 36px; max-width: 880px; color: var(--body); }
+.cover .byline { margin-top: 70px; display: flex; flex-direction: column; gap: 6px; font-size: 30px; color: var(--body); }
+.cover .byline b { font-weight: 600; }
+.cover .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; font: 800 34px var(--sans); letter-spacing: 1px; color: var(--ink); }
+.cover .brand svg { width: 70px; height: 42px; display: block; }
+.cover .brand span { font: 500 22px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-left: 12px; }
+#cover h1 { font: 400 176px/0.94 var(--serif); letter-spacing: -2px; color: var(--ink); }
 .bars { width: 700px; height: 820px; }
 .bars svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .bars .lab { font: 600 26px var(--mono); }
@@ -236,9 +257,9 @@ section.dark .ask.o { color: var(--amber); }
 
 /* ---------- act openings: navy, a large test number and the dot grid of 1,820 strategies ---------- */
 .act { flex: 1; display: grid; grid-template-columns: 1fr 740px; gap: 90px; align-items: center; }
-.act .actno { font: 800 170px/0.8 var(--title); letter-spacing: -8px; color: var(--amber); margin-bottom: 36px; }
+.act .actno { font: 800 170px/0.8 var(--title); letter-spacing: -8px; margin-bottom: 36px; background: var(--saas); -webkit-background-clip: text; background-clip: text; color: transparent; width: max-content; padding-right: 10px; }
 .act .kicker { margin-bottom: 22px; }
-.act h2 { font-size: 70px; line-height: 1.06; letter-spacing: -2px; }
+.act h2 { font: 400 92px/1.02 var(--serif); letter-spacing: -0.5px; }
 .act .count { margin-top: 48px; display: flex; flex-direction: column; gap: 10px; }
 .act .count .num { font: 800 112px/1 var(--title); color: var(--blue-soft); letter-spacing: -4px; }
 .act .count .cap { font-size: 28px; color: var(--d-body); }
@@ -249,11 +270,11 @@ section.dark .ask.o { color: var(--amber); }
 section.active .waffle i.on { background: var(--blue-soft); }
 
 /* ---------- tables ---------- */
-table.tbl { border-collapse: collapse; width: 100%; font-size: 28px; }
-.tbl th { text-align: left; font: 600 21px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-text); background: var(--navy); padding: 20px 26px; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 26px; }
+.tbl th { text-align: left; font: 600 21px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--d-text); background: var(--navy); padding: 16px 26px; }
 .tbl th:first-child { border-radius: 12px 0 0 0; }
 .tbl th:last-child { border-radius: 0 12px 0 0; }
-.tbl td { padding: 20px 26px; color: var(--ink); border-bottom: 2px solid var(--line); background: var(--paper); }
+.tbl td { padding: 15px 26px; color: var(--ink); border-bottom: 2px solid var(--line); background: var(--paper); }
 .tbl td.m { font: 600 28px var(--mono); }
 .tbl td.up { color: var(--blue-ink); }
 .tbl td.dn { color: var(--amber-ink); }
@@ -306,7 +327,7 @@ section.accent .foot { color: #4A3B14; border-top-color: rgba(30, 42, 74, .25); 
 section.accent .foot .pg { color: var(--navy); }
 #cover .foot, #cover .head { display: none; }
 #cover { padding-top: 110px; }
-#close h2 { font-size: 88px; line-height: 1.04; letter-spacing: -2.6px; max-width: 1500px; }
+#close h2 { font: 400 116px/1.0 var(--serif); letter-spacing: -1px; max-width: 1560px; }
 #close .panel { padding: 38px 40px 42px; gap: 16px; border-top: 7px solid var(--amber); }
 #close .panel .t { font-size: 38px; }
 #close .panel .d { font-size: 28px; }

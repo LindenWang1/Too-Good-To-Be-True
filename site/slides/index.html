@@ -6,7 +6,7 @@
 <title>Too Good to Be True: final talk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="slides.css">
 </head>
 <body>
@@ -16,6 +16,9 @@
      on the stakes slide is the last sentence of the abstract of Harvey, Liu and Zhu, "... and the Cross-Section of
      Expected Returns" (Review of Financial Studies, 2016). Charts are drawn in the browser by slides.js from the numbers
      written here; nothing is loaded from figures/. Each slide's data-src is the source line in its footer. -->
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+<defs><linearGradient id="saasGrad" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#00B6D6"/><stop offset="0.45" stop-color="#4A8BFB"/><stop offset="0.75" stop-color="#6C5AFC"/><stop offset="1" stop-color="#9962FD"/></linearGradient></defs>
+</svg>
 <div id="viewport">
 <div id="stage">
 
@@ -27,13 +30,13 @@
 
 <!-- ===================== OPENING ===================== -->
 
-<section id="cover" data-min="5" data-section="Opening" class="dark">
+<section id="cover" data-min="5" data-section="Opening">
 <div class="cover">
 <div>
-<p class="kicker">SAAS Data Foundations · Fall 2026</p>
-<h1>Too Good<br>to Be True</h1>
+<p class="brand"><span class="logo-here"></span>SAAS<span>Data Foundations · Fall 2026</span></p>
+<h1>Too Good<br>to <em>Be True</em></h1>
 <p class="lede">How much of a backtest's performance is real, and could anyone tell in advance which strategies will hold up?</p>
-<p class="byline">Linden Wang · UC Berkeley · December 2026</p>
+<p class="byline"><b>Linden Wang</b><span>UC Berkeley · December 2026</span></p>
 </div>
 <div class="bars"></div>
 </div>
@@ -69,7 +72,7 @@
 <section id="one-line" data-min="5" data-section="Opening" class="accent" data-src="1,820 crypto and 3,640 ETF strategy–asset pairs · 316,680 backtests · notes/results.md, tag results-final">
 <p class="kicker">The story in one line</p>
 <div class="grow">
-<h2>A backtest's edge mostly comes from what it leaves out: costs, luck and hindsight.</h2>
+<h2 class="serif">A backtest's edge mostly comes from what it leaves out: <em>costs, luck and hindsight.</em></h2>
 <p class="lede">So we gave every strategy the three tests a real trader faces, and ran each test again on shuffled prices, a placebo where there is nothing to find.</p>
 </div>
 <aside>About 15 seconds. This is the thesis; say it plainly and let it sit. "Costs, luck and hindsight. Those are the three things a backtest leaves out, and those are the three tests." The placebo is the idea that makes every result in the talk believable: anything that also shows up on shuffled prices is not skill.</aside>
@@ -141,7 +144,7 @@
 <div>
 <p class="actno">1</p>
 <p class="kicker">Test 1 · Costs</p>
-<h2>What does trading really cost?</h2>
+<h2>What does trading <em>really</em> cost?</h2>
 <div class="count"><p class="num">986</p><p class="cap">of 1,820 looked significant when trading was free</p></div>
 </div>
 <div class="waffle" data-n="1820" data-on="986" role="img" aria-label="1,820 dots, 986 of them lit"></div>
@@ -208,7 +211,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div>
 <p class="actno">2</p>
 <p class="kicker">Test 2 · Luck</p>
-<h2>How many of the survivors are just lucky?</h2>
+<h2>How many of the survivors are just <em>lucky</em>?</h2>
 <div class="count"><p class="num">158</p><p class="cap">stayed significant after realistic costs</p><p class="was">828 lost to costs, in amber</p></div>
 </div>
 <div class="waffle" data-n="1820" data-on="158" data-was="986" role="img" aria-label="1,820 dots: 158 lit, 828 more in amber"></div>
@@ -287,7 +290,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div>
 <p class="actno">3</p>
 <p class="kicker">Test 3 · Prediction</p>
-<h2>Could a smarter method have picked the winners in advance?</h2>
+<h2>Could a smarter method have picked the winners <em>in advance</em>?</h2>
 <div class="count"><p class="num">0</p><p class="cap">passed the luck test at realistic costs</p><p class="was">158 turned away, in amber</p></div>
 </div>
 <div class="waffle" data-n="1820" data-on="0" data-was="158" role="img" aria-label="1,820 dots: none lit, 158 in amber"></div>
@@ -473,7 +476,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 
 <section id="close" data-min="5" data-section="Closing" class="dark" data-src="Website: the Backtest Reality Check, at the project site · every number: notes/results.md, tag results-final">
 <p class="kicker">What it's for</p>
-<h2>If a backtest looks too good to be true, it usually is.</h2>
+<h2>If a backtest looks <em>too good to be true</em>, it usually is.</h2>
 <div class="grow">
 <div class="panels">
 <div class="panel in"><p class="t">Before you trade</p><p class="d">Ask what fee erases the edge, and whether it beats simply holding.</p></div>
