@@ -11,64 +11,39 @@
   let backups = params.get("backups") !== "0";
   let deck = [], idx = 0;
 
-  const LOGO = '<svg viewBox="0 0 44 26" aria-hidden="true"><path d="M0 26 L14 3 L22 15 L29 6 L44 26 Z" fill="url(#saasGrad)"/></svg>';
   const SVG = "http://www.w3.org/2000/svg";
   const split = v => (v || "").split("|").filter(x => x !== "");
 
-  // Bar charts: each .b holds data-v; its bar is drawn at data-v / data-max of the track's width.
-  // data-ticks puts gridlines and labels under the bars (data-tick-labels overrides the text).
-  document.querySelectorAll(".bars").forEach(ch => {
+  // Bar charts: each bar (an <i> with data-v) is drawn at data-v / data-max of its track; the value is written beside it.
+  document.querySelectorAll(".hbars").forEach(ch => {
     const max = +ch.dataset.max;
-    ch.querySelectorAll(".b").forEach(b => {
-      b.style.setProperty("--w", `${(100 * +b.dataset.v) / max}%`);
-      b.prepend(document.createElement("i"));
-    });
-    const ticks = split(ch.dataset.ticks).map(Number);
-    if (!ticks.length) return;
-    const labels = ch.dataset.tickLabels ? split(ch.dataset.tickLabels) : ticks.map(String);
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    const axis = document.createElement("div");
-    axis.className = "axis";
-    let tk = "";
-    ticks.forEach((t, k) => {
-      const at = `${(100 * t) / max}%`;
-      if (t > 0) grid.insertAdjacentHTML("beforeend", `<span style="left: ${at}"></span>`);
-      tk += `<span style="left: ${at}">${labels[k]}</span>`;
-    });
-    axis.innerHTML = `<span></span><span class="ticks">${tk}</span><span class="x">${ch.dataset.extraAxis || ""}</span>`;
-    ch.prepend(grid);
-    ch.append(axis);
-    if (ch.dataset.axis) ch.insertAdjacentHTML("beforeend", `<p class="axis-title">${ch.dataset.axis}</p>`);
+    ch.querySelectorAll("i[data-v]").forEach(b => b.style.setProperty("--w", `${Math.max(0, (100 * +b.dataset.v) / max)}%`));
   });
 
-  // Line charts: data-x (x values), data-series (JSON: name, colour class, values), optional data-mark (an x to flag).
+  // Line charts: data-x (x values), data-series (JSON: name, colour variable, values), optional data-mark (an x to flag).
   document.querySelectorAll(".linechart").forEach(ch => {
-    const W = 1580, H = 370, L = 110, R = 150, T = 20, B = 56;
+    const W = 1580, H = 400, L = 100, R = 120, T = 20, B = 56;
     const xs = split(ch.dataset.x).map(Number), series = JSON.parse(ch.dataset.series);
     const ymax = +ch.dataset.ymax, yt = split(ch.dataset.yticks).map(Number);
     const X = v => L + ((W - L - R) * (v - xs[0])) / (xs[xs.length - 1] - xs[0]);
     const Y = v => T + (H - T - B) * (1 - v / ymax);
-    const col = c => getComputedStyle(document.documentElement).getPropertyValue(`--${c}`).trim();
+    const col = c => getComputedStyle(document.documentElement).getPropertyValue(`--${c}`).trim() || c;
     let g = "";
-    yt.forEach(v => { g += `<line class="gl" x1="${L}" x2="${W - R + 20}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${L - 24}" y="${Y(v) + 9}" text-anchor="end">${v.toLocaleString("en-US")}</text>`; });
+    yt.forEach(v => { g += `<line class="gl" x1="${L}" x2="${W - R + 10}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${L - 22}" y="${Y(v) + 8}" text-anchor="end">${v.toLocaleString("en-US")}</text>`; });
     xs.forEach(v => { g += `<text class="tk" x="${X(v)}" y="${H - 8}" text-anchor="middle">${v} bps</text>`; });
     if (ch.dataset.mark) {
       const m = X(+ch.dataset.mark);
-      g += `<line class="mark" x1="${m}" x2="${m}" y1="${T - 10}" y2="${H - B}"/><text class="ann" x="${m + 16}" y="${T + 22}">${ch.dataset.markLabel || ""}</text>`;
+      g += `<line class="mark" x1="${m}" x2="${m}" y1="${T - 10}" y2="${H - B}"/><text class="ann" x="${m + 16}" y="${T + 20}">${ch.dataset.markLabel || ""}</text>`;
     }
     series.forEach(s => {
       const c = col(s.c);
       g += `<polyline class="ln" stroke="${c}" points="${s.v.map((v, k) => `${X(xs[k])},${Y(v)}`).join(" ")}"/>`;
-      s.v.forEach((v, k) => { g += `<circle class="pt" r="10" fill="${c}" cx="${X(xs[k])}" cy="${Y(v)}"/>`; });
+      s.v.forEach((v, k) => { g += `<circle r="9" fill="${c}" cx="${X(xs[k])}" cy="${Y(v)}"/>`; });
     });
-    // End labels, pushed apart so close lines keep readable values.
+    // End values in each line's colour, pushed apart so close lines stay readable.
     const ends = series.map(s => ({ s, y: Y(s.v[s.v.length - 1]) })).sort((a, b) => a.y - b.y);
-    ends.forEach((e, k) => { if (k && e.y - ends[k - 1].y < 46) e.y = ends[k - 1].y + 46; });
-    ends.forEach(e => {
-      const v = e.s.v[e.s.v.length - 1].toLocaleString("en-US"), x = W - R + 26, w = 22 + 17 * v.length;
-      g += `<rect x="${x}" y="${e.y - 21}" width="${w}" height="42" rx="8" fill="${col(e.s.c)}"/><text class="lab" x="${x + w / 2}" y="${e.y + 9}" text-anchor="middle" fill="#10181D">${v}</text>`;
-    });
+    ends.forEach((e, k) => { if (k && e.y - ends[k - 1].y < 36) e.y = ends[k - 1].y + 36; });
+    ends.forEach(e => { g += `<text class="lab" x="${W - R + 30}" y="${e.y + 9}" fill="${col(e.s.c)}">${e.s.v[e.s.v.length - 1].toLocaleString("en-US")}</text>`; });
     (ch.dataset.callouts ? JSON.parse(ch.dataset.callouts) : []).forEach(c => {
       const s = series[c.s], x = X(xs[c.k]), y = Y(s.v[c.k]);
       g += `<text class="ann" x="${x + (c.dx || 22)}" y="${y + (c.dy || 48)}">${c.t}</text>`;
@@ -76,33 +51,44 @@
     ch.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ch.getAttribute("aria-label") || ""}">${g}</svg>`;
   });
 
+  // Cover art: a loose field of dots, most gray, a few orange. Seeded, so it looks the same every time.
+  document.querySelectorAll(".scatter").forEach(sc => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    let g = "";
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 7; c++) {
+      if (rnd() < 0.18) continue;
+      const x = 60 + c * 106 + (rnd() - 0.5) * 70, y = 50 + r * 92 + (rnd() - 0.5) * 60;
+      const hot = Math.hypot(x - 400, y - 380) < 260 && rnd() < 0.42;
+      const rad = hot ? 8 + rnd() * 6 : 6 + rnd() * 4;
+      g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${hot ? (rnd() < 0.2 ? "#F4A98D" : "#D0532F") : "#5E6E7B"}"/>`;
+    }
+    sc.innerHTML = `<svg viewBox="0 0 760 760" aria-hidden="true">${g}</svg>`;
+  });
+
   // Dot grids: one dot per strategy. data-on dots light up; data-was dots (from the step before) stay dim.
-  document.querySelectorAll(".waffle, .dots-deco").forEach(w => {
+  document.querySelectorAll(".waffle").forEach(w => {
     const n = +w.dataset.n, on = +(w.dataset.on || 0), was = +(w.dataset.was || 0);
     w.innerHTML = Array.from({ length: n }, (_, k) => `<i${k < on ? ' class="on"' : k < was ? ' class="was"' : ""}></i>`).join("");
   });
 
   function build() {
-    deck = all.filter(s => s.dataset.backup ? backups : +(s.dataset.min || 12) <= length);
+    // data-min is the shortest talk a slide belongs to; data-max, where set, the longest.
+    deck = all.filter(s => s.dataset.backup ? backups : +(s.dataset.min || 12) <= length && length <= +(s.dataset.max || 99));
     document.getElementById("length").value = String(length);
     document.getElementById("backups").textContent = backups ? "Backups on" : "Backups off";
-    // Footer: the talk's name on the left; the section and the page number of this talk length on the right.
-    // Backups are marked instead of numbered. A thin bar along the bottom shows how far into the talk this is.
-    const main = deck.filter(x => !x.dataset.backup);
+    // Footer: the slide's source (data-src) on the left, its page number on the right. Appendix slides are A1, A2, ...
+    const main = deck.filter(x => !x.dataset.backup), extra = deck.filter(x => x.dataset.backup);
     all.forEach(x => {
-      x.querySelectorAll(":scope > .foot, :scope > .prog").forEach(e => e.remove());
+      x.querySelectorAll(":scope > .foot").forEach(e => e.remove());
       x.classList.toggle("in-deck", deck.includes(x));
     });
     deck.forEach(x => {
-      const n = main.indexOf(x) + 1;
       const f = document.createElement("div");
       f.className = "foot";
-      f.innerHTML = `<span class="brand"><span class="logo">${LOGO}SAAS</span><span>Too Good to Be True</span></span>` +
-        `<span class="where">${x.dataset.backup ? "Backup" : `${x.dataset.section || ""} · ${n} / ${main.length}`}</span>`;
-      const p = document.createElement("div");
-      p.className = "prog";
-      p.innerHTML = `<i style="--p: ${x.dataset.backup ? 100 : (100 * n) / main.length}%"></i>`;
-      x.append(f, p);
+      f.innerHTML = `<span class="src">${x.dataset.src || ""}</span>` +
+        `<span class="pg">${x.dataset.backup ? `A${extra.indexOf(x) + 1}` : main.indexOf(x) + 1}</span>`;
+      x.append(f);
     });
   }
 
