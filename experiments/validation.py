@@ -40,6 +40,11 @@ estimated from its in-sample data (as in the sweep), so early walk-forward years
 spread measured partly on later in-sample years; it is a cost parameter (about 1 bp),
 not a trading signal.
 
+With --placebo N (N > 1), the placebo numbers above pool all N shuffled copies, and
+validation_summary.json also holds each copy's own numbers and their range ("by_copy",
+"range"), to show how much the placebo baseline moves from one shuffle to the next. Each
+copy has its own random generator, so copy 0 reproduces the one-copy run exactly.
+
 Writes, in results/<run>/:
   validation_walkforward.csv   one row per (cost setting, asset, test year), real data
   validation_bootstrap.csv     one row per (cost setting, asset), real data
@@ -209,6 +214,27 @@ def portfolio_summary(strat: dict, hold: dict, block: int, n_boot: int, ppy: flo
     return out
 
 
+# The placebo numbers whose spread across shuffled copies is reported.
+COPY_STATS = {"walkforward": ("share_beating_typical", "mean_winner_percentile", "share_beating_hold"),
+              "bootstrap": ("ci_excludes_zero", "beats_hold_clearly", "trails_hold_clearly")}
+
+
+def placebo_by_copy(wf: pd.DataFrame, bs: pd.DataFrame) -> tuple[list[dict], dict]:
+    """Each shuffled copy's own walk-forward and bootstrap numbers, and their range
+    (min, median, max) across copies. wf and bs carry a `copy` column."""
+    rows = []
+    for k in sorted(wf["copy"].unique()):
+        w = walkforward_summary(wf[wf["copy"] == k])
+        b = bootstrap_summary(bs[bs["copy"] == k])
+        rows.append({"copy": int(k), "walkforward": {f: w[f] for f in COPY_STATS["walkforward"]},
+                     "bootstrap": {f: b[f] for f in COPY_STATS["bootstrap"]}})
+    spread = {part: {f: {"min": _r3(min(r[part][f] for r in rows)),
+                         "median": _r3(float(np.median([r[part][f] for r in rows]))),
+                         "max": _r3(max(r[part][f] for r in rows))} for f in fields}
+              for part, fields in COPY_STATS.items()}
+    return rows, spread
+
+
 def report(run: str, key: str, s: dict, wf: pd.DataFrame, bs: pd.DataFrame, details_line: str):
     w, b, pf, pl = s["walkforward"], s["bootstrap"], s["portfolio"], s.get("placebo")
     by_year = wf.groupby("test_year").agg(assets=("asset", "size"),
@@ -230,6 +256,13 @@ def report(run: str, key: str, s: dict, wf: pd.DataFrame, bs: pd.DataFrame, deta
         print(f"  Placebo (shuffled prices): past winner beat the typical configuration in "
               f"{pw['share_beating_typical']:.0%} of {pw['asset_years']} asset-years; average rank "
               f"{pw['mean_winner_percentile']:.2f}.")
+        if "range" in pl:
+            r = pl["range"]["walkforward"]
+            print(f"  Across the {pl['copies']} copies: beat the typical configuration "
+                  f"{r['share_beating_typical']['min']:.0%}-{r['share_beating_typical']['max']:.0%} "
+                  f"(median {r['share_beating_typical']['median']:.0%}); average rank "
+                  f"{r['mean_winner_percentile']['min']:.2f}-{r['mean_winner_percentile']['max']:.2f}; beat buy-and-hold "
+                  f"{r['share_beating_hold']['min']:.0%}-{r['share_beating_hold']['max']:.0%}.")
     print("Bootstrap 95% ranges, each asset's in-sample winner, out of sample:")
     cols = ["asset", "winner", "is_sharpe", "oos_sharpe", "oos_ci_low", "oos_ci_high",
             "hold_oos_sharpe", "diff_ci_low", "diff_ci_high"]
@@ -239,6 +272,9 @@ def report(run: str, key: str, s: dict, wf: pd.DataFrame, bs: pd.DataFrame, deta
           f"clearly below on {b['trails_hold_clearly']}. Median range width {b['median_ci_width']:.2f}.")
     if pl:
         print(f"  Placebo: range excludes zero on {pl['bootstrap']['ci_excludes_zero']} of {pl['bootstrap']['assets']}.")
+        if "range" in pl:
+            r = pl["range"]["bootstrap"]["ci_excludes_zero"]
+            print(f"  Across the {pl['copies']} copies: {r['min']:.0f}-{r['max']:.0f} per copy (median {r['median']:.0f}).")
     by_block = "; ".join(f"{k} bars [{v['ci_low']:.2f}, {v['ci_high']:.2f}]" for k, v in pf["by_block"].items())
     print(f"Portfolio (equal weight, {pf['assets']} assets, {pf['bars']:,} common bars): winners {pf['sharpe']:.2f} "
           f"[{pf['ci_low']:.2f}, {pf['ci_high']:.2f}] vs. buy-and-hold {pf['hold_sharpe']:.2f}; difference "
@@ -288,7 +324,9 @@ def main():
     cut = pd.Timestamp(cfg["oos_start"], tz="UTC")
     settings = {"headline": cfg["headline"], "free_trading": FREE}
     rng = np.random.default_rng(0)        # real-data bootstrap
-    rng_pl = np.random.default_rng(1)     # placebo bootstrap, so the placebo never changes the real draws
+    # Placebo bootstrap: separate from the real draws, one generator per copy, so adding copies
+    # never changes the real draws or copy 0's (copy 0 keeps the one-copy run's seed).
+    rng_pl = [np.random.default_rng(1)] + [np.random.default_rng([1, k]) for k in range(1, a.placebo)]
 
     wf_rows, bs_rows, pl_wf, pl_bs = ({k: [] for k in settings} for _ in range(4))
     port = {k: {"strat": {}, "hold": {}} for k in settings}
@@ -317,11 +355,13 @@ def main():
             bs_rows[key].append({"setting": setting, **row})
             port[key]["strat"][asset] = pd.Series(R[best, split - 1:], index=ts_oos)
             port[key]["hold"][asset] = pd.Series(hold[split - 1:], index=ts_oos)
-            for o, c, v in shuffled:
+            for k, (o, c, v) in enumerate(shuffled):
                 _, Rp = engine_cpp.sweep(o, c, v, grid, ex, ppy, return_series=True)
                 hold_p = c[1:] / c[:-1] - 1.0
-                pl_wf[key] += walk_forward(asset, Rp, hold_p, ts, ppy, names, cut, a.min_train_years)
-                pl_bs[key].append(bootstrap_winner(asset, Rp, hold_p, split, ppy, names, block, a.n_boot, rng_pl)[0])
+                pl_wf[key] += [{**r, "copy": k}
+                               for r in walk_forward(asset, Rp, hold_p, ts, ppy, names, cut, a.min_train_years)]
+                pl_bs[key].append({**bootstrap_winner(asset, Rp, hold_p, split, ppy, names, block, a.n_boot,
+                                                      rng_pl[k])[0], "copy": k})
         print(f"{asset}: walk-forward, bootstrap and placebo done")
 
     if not wf_rows["headline"]:
@@ -342,9 +382,13 @@ def main():
                         "portfolio": portfolio_summary(port[key]["strat"], port[key]["hold"], block, a.n_boot,
                                                        ppy, rng)}
         if a.placebo:
+            pwf, pbs = pd.DataFrame(pl_wf[key]), pd.DataFrame(pl_bs[key])
             summary[key]["placebo"] = {"copies": a.placebo,
-                                       "walkforward": walkforward_summary(pd.DataFrame(pl_wf[key])),
-                                       "bootstrap": bootstrap_summary(pd.DataFrame(pl_bs[key]))}
+                                       "walkforward": walkforward_summary(pwf),
+                                       "bootstrap": bootstrap_summary(pbs)}
+            if a.placebo > 1:
+                by_copy, spread = placebo_by_copy(pwf, pbs)
+                summary[key]["placebo"].update({"by_copy": by_copy, "range": spread})
         report(run, key, summary[key], wf[key], bs[key], details[key])
     (out / "validation_summary.json").write_text(json.dumps(summary, indent=2))
     chart(run, wf, cut, figures_dir() / f"{run}_walkforward.png")

@@ -6,6 +6,7 @@ data/snapshot/*.parquet
 data/snapshot/**/*.parquet
 results/
 results_k*/
+results_p5/
 *.ipynb_checkpoints
 .DS_Store
 .venv/

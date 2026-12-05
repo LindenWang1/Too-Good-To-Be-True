@@ -59,8 +59,9 @@ def main():
             run(["experiments/is_charts.py", "--run", r], env)
             run(["experiments/oos_analysis.py", "--run", r], env)
             run(["experiments/oos_details.py", "--run", r], env)
-        run(["experiments/validation.py", "--market", "crypto", "--long-only", "--n-boot", "200", *quick], env)
-        run(["experiments/train_survival_model.py", "--market", "crypto", "--long-only", *quick,
+        run(["experiments/validation.py", "--market", "crypto", "--long-only", "--n-boot", "200", "--placebo", "2",
+             *quick], env)
+        run(["experiments/train_survival_model.py", "--market", "crypto", "--long-only", "--placebo", "2", *quick,
              "--notes", "smoke test"], env)
 
         # Check the expected files exist and the headline numbers are sane.
@@ -89,7 +90,10 @@ def main():
                                                 "mean_winner_percentile", "sign_test_p")), w
             pf = v[key]["portfolio"]
             assert pf["bars"] > 0 and pf["ci_low"] < pf["ci_high"] and len(pf["by_block"]) == 3, pf
-            assert v[key]["placebo"]["walkforward"]["asset_years"] == w["asset_years"], "placebo must mirror real"
+            pl = v[key]["placebo"]
+            assert pl["walkforward"]["asset_years"] == 2 * w["asset_years"], "each placebo copy must mirror real"
+            assert len(pl["by_copy"]) == 2 and all(
+                r["min"] <= r["median"] <= r["max"] for part in pl["range"].values() for r in part.values()), pl["range"]
         # The model's features and labels must be the main sweep's own in-sample and out-of-sample Sharpes.
         sw = pd.read_csv(rdir / "sweep_is.csv.gz").merge(pd.read_csv(rdir / "SEALED_sweep_oos.csv.gz"),
                                                          on=["asset", "setting", "config"])
@@ -103,6 +107,9 @@ def main():
             assert gap < 1e-6, f"model table ({target}) disagrees with the sweep by {gap}"
         ms = json.loads((rdir / "model_summary.json").read_text())
         assert ms["real_headline"]["results"]["naive_is_sharpe"]["train_auc"] is not None
+        for t in ("headline", "free_trading"):
+            spread = ms[f"placebo_{t}_by_copy"]["results"]["logistic"]["test_auc"]
+            assert len(spread["values"]) == 2 and spread["min"] <= spread["median"] <= spread["max"], spread
         print(f"\nSMOKE TEST PASSED  funnel {f}  shrinkage slope {s['shrinkage_slope']}")
 
 

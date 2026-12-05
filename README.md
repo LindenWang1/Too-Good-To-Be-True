@@ -100,6 +100,7 @@ make details    # core part 2: what the Deflated Sharpe test rejected (descripti
 make walkforward  # validation: walk-forward and bootstrap, with placebo control
 make casestudy  # external case study: Faber's 10-month rule (+ BTC golden cross, 2010+ check)
 make model      # modeling question: the survival-model ladder
+make ranges     # placebo ranges: validation and model on 5 shuffled copies (descriptive)
 make sensitivity  # impact sensitivity: crypto long-only at k = 0.25 and 1.0 (descriptive)
 make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (descriptive)
 ```

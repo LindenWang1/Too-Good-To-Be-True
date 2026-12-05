@@ -17,6 +17,11 @@ spread is measured on its whole in-sample period, as in the sweep: a cost parame
 few basis points at most, not a signal. Buy-and-hold comes from the main study's own
 function (oos_analysis.oos_buy_and_hold), so its numbers match Core Part 2 exactly.
 
+With --placebo N (N > 1), the placebo rows pool all N shuffled copies, and
+model_summary.json also fits and scores the ladder on each copy alone and keeps the range
+across copies ("placebo_<setting>_by_copy"), to show how much the placebo baseline moves from
+one shuffle to the next. Copy 0 alone is exactly the one-copy run's placebo.
+
 Writes, in results/<run>/:
   model_results.csv       one row per (data, cost setting, model)
   model_predictions.csv   every out-of-sample prediction, for checking
@@ -56,6 +61,7 @@ from oos_analysis import oos_buy_and_hold  # noqa: E402  (the main study's own b
 FREE = "fee0_none_lat0"                                     # free trading: the zero setting of realism_grid
 CUT = {"crypto": "2021-01-01", "etf": "2011-07-01"}         # splits the in-sample period into A and B
 TARGETS = ("headline", "free_trading")
+COPY_STATS = ("train_auc", "test_auc", "oos_sharpe", "assets_beating_naive", "assets_compared")  # spread per copy
 
 
 def tables(asset, names, fams, bars, split, mid, ex_head, ex_free, ppy, min_bars):
@@ -129,6 +135,7 @@ def main():
     min_bars = int(a.min_period_years * ppy)
 
     rows = {(d, t): {"train": [], "test": []} for d in ("real", "placebo") for t in TARGETS}
+    by_copy = {(t, k): {"train": [], "test": []} for t in TARGETS for k in range(a.placebo)}
     predicted, trained_assets = [], []
     for path in market_files(a.market):
         asset = path.stem
@@ -155,6 +162,12 @@ def main():
                     if train is not None:
                         rows[(d, t)]["train"].append(train)
                     rows[(d, t)]["test"].append(test)
+        for k, tb in enumerate(data["placebo"]):
+            for t in TARGETS:
+                train, test = tb[t]
+                if train is not None:
+                    by_copy[(t, k)]["train"].append(train)
+                by_copy[(t, k)]["test"].append(test)
         predicted.append(asset)
         if data["real"][0]["headline"][0] is not None:
             trained_assets.append(asset)
@@ -202,6 +215,29 @@ def main():
             coef = summary[f"{d}_{t}"]["logistic_coefficients"]
             print("Logistic coefficients (on within-asset ranks; + = more likely to survive): "
                   + ", ".join(f"{k} {v:+.2f}" for k, v in list(coef.items())[:6]))
+
+    if a.placebo > 1:
+        for t in TARGETS:
+            per = []
+            for k in range(a.placebo):
+                r = by_copy[(t, k)]
+                res, _ = evaluate(pd.concat(r["train"], ignore_index=True), pd.concat(r["test"], ignore_index=True),
+                                  a.top_frac)
+                per.append(res.rename(columns={f"{top}_oos_sharpe": "oos_sharpe"}))
+            spread = {m: {c: {"values": [round(float(p.loc[m, c]), 3) for p in per],
+                              "min": round(float(min(p.loc[m, c] for p in per)), 3),
+                              "median": round(float(np.median([p.loc[m, c] for p in per])), 3),
+                              "max": round(float(max(p.loc[m, c] for p in per)), 3)} for c in COPY_STATS}
+                      for m in per[0].index}
+            summary[f"placebo_{t}_by_copy"] = {"copies": a.placebo, "results": spread}
+            print(f"\n=== {run}, {t.replace('_', ' ')}, PLACEBO: each of the {a.placebo} copies alone "
+                  f"(min-max, median) ===")
+            for m, v in spread.items():
+                print(f"{m:>16}: test AUC {v['test_auc']['min']:.3f}-{v['test_auc']['max']:.3f} "
+                      f"({v['test_auc']['median']:.3f}); top-{a.top_frac:.0%} Sharpe "
+                      f"{v['oos_sharpe']['min']:.2f}-{v['oos_sharpe']['max']:.2f} ({v['oos_sharpe']['median']:.2f}); "
+                      f"beat naive on {v['assets_beating_naive']['min']:.0f}-{v['assets_beating_naive']['max']:.0f} "
+                      f"of {v['assets_compared']['max']:.0f}")
 
     res_all = pd.concat(all_res, ignore_index=True)
     res_all.to_csv(out / "model_results.csv", index=False)

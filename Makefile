@@ -4,7 +4,7 @@
 
 PY ?= python3
 
-.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model sensitivity baseline clean
+.PHONY: help build test smoke bench demo data snapshot validate eda sweep charts tables analyze details casestudy walkforward model ranges sensitivity baseline clean
 
 help:             ## list the shortcuts
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -72,6 +72,14 @@ walkforward: build  ## validation: walk-forward, bootstrap and placebo control, 
 model: build      ## modeling question: can a model pick the survivors? time-honest ladder with placebo (after make analyze; a few minutes)
 	$(PY) experiments/train_survival_model.py --market crypto --long-only --notes "make model"
 	$(PY) experiments/train_survival_model.py --market etf --notes "make model"
+
+P5 = TGTB_RESULTS_DIR=results_p5 TGTB_FIGURES_DIR=results_p5/figures TGTB_SITE_DATA_DIR=results_p5/site_data
+
+ranges: build     ## placebo ranges (descriptive): walk-forward, bootstrap and model ladder on 5 shuffled copies -> results_p5/ (after make analyze; about 30 min)
+	$(P5) $(PY) experiments/validation.py --market crypto --long-only --placebo 5
+	$(P5) $(PY) experiments/validation.py --market etf --placebo 5
+	$(P5) $(PY) experiments/train_survival_model.py --market crypto --long-only --placebo 5 --notes "make ranges"
+	$(P5) $(PY) experiments/train_survival_model.py --market etf --placebo 5 --notes "make ranges"
 
 K025 = TGTB_RESULTS_DIR=results_k025 TGTB_FIGURES_DIR=results_k025/figures TGTB_SITE_DATA_DIR=results_k025/site_data
 K100 = TGTB_RESULTS_DIR=results_k100 TGTB_FIGURES_DIR=results_k100/figures TGTB_SITE_DATA_DIR=results_k100/site_data
