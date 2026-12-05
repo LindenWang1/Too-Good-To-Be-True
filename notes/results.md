@@ -380,19 +380,27 @@ prices and on one shuffled-price placebo copy (the main study's, same seed). Cro
 median out-of-sample Sharpe matches `make details` in all four cases (0.065, 0.899, 0.026, −0.023), so
 validation picks the same winners as the main study.
 
+Placebo ranges: `make ranges` (run 2026-12-05, after these results were in, so descriptive) repeats the placebo
+on five shuffled copies. Copy 0 is the one copy above, and the real-price results are unchanged. The placebo
+figures below are the five copies' median and range.
+
 ### Key Findings
 
-1. **Picking the past winner shows no skill beyond shuffled prices.** Re-picking the best configuration each
-   year on all earlier data, the winner's record against the typical configuration was no better on real prices
-   than on shuffled ones (at most 3 points better), in all four cases.
-2. **At realistic costs, beating the typical strategy is a cost effect.** In crypto the past winner beat the
-   typical configuration in 66% of asset-years (sign test p = 0.04), but it did so 63% of the time on shuffled
-   prices too. A winner chosen after costs is a slow rule (here, 250-hour momentum or 200-hour moving averages),
-   and fast rules lose to costs every year.
+1. **Picking the past winner shows no clear skill beyond shuffled prices.** Re-picking the best configuration
+   each year on all earlier data, the winner's record against the typical configuration fell inside or below the
+   range of five shuffled copies in three of four cases. The exception is crypto at headline costs, just above
+   (next finding).
+2. **At realistic costs, beating the typical strategy is mostly a cost effect.** In crypto the past winner beat
+   the typical configuration in 66% of asset-years (sign test p = 0.04), and 55–63% of the time on shuffled
+   prices. A winner chosen after costs is a slow rule (here, 250-hour momentum or 200-hour moving averages), and
+   fast rules lose to costs every year. Real prices beat every copy by 3–11 points, but the average rank (0.59)
+   is inside the copies' range (0.54–0.60), and by year the winner was above the middle in 3 of 4 years
+   (p = 0.31): too little to call skill.
 3. **Past winners rarely beat holding.** At headline costs they beat buy-and-hold in 13% of crypto asset-years
    and 36% of ETF asset-years.
 4. **Single-asset "significance" is at chance level.** The number of in-sample winners whose out-of-sample
-   Sharpe range excludes zero (0, 2, 2 and 2) is no higher than on shuffled prices (1, 4, 2 and 2).
+   Sharpe range excludes zero (0, 2, 2 and 2) is within what shuffled prices give (per copy: 0–1, 0–4, 0–3 and
+   2–4).
 5. **One portfolio, one answer.** Trading every asset's in-sample winner with equal weight, holding did better
    at realistic costs in both markets, clearly so in crypto (difference range [−1.44, −0.04]). With free trading,
    the crypto trend portfolio's Sharpe of 1.47 is clearly above zero at every block length tested, but its edge
@@ -413,14 +421,16 @@ of 0.5 is no better than a random pick.
 | Sign test p, by asset-year | 0.036 | 0.436 | 0.585 | 0.457 |
 | Years with the winner's average rank above 0.5 (sign test p) | 3 of 4 (0.312) | 4 of 4 (0.062) | 9 of 18 (0.593) | 7 of 18 (0.881) |
 | Average rank | 0.59 | 0.54 | 0.50 | 0.49 |
-| Placebo: beat the typical configuration / average rank | 63% / 0.56 | 76% / 0.65 | 48% / 0.49 | 48% / 0.49 |
 | Past winner beat buy-and-hold | 13% | 53% | 36% | 32% |
+| Placebo, 5 copies: beat the typical configuration, median (range) | 55% (55–63%) | 66% (58–76%) | 48% (47–58%) | 49% (46–53%) |
+| Placebo, 5 copies: average rank, range | 0.54–0.60 | 0.55–0.65 | 0.47–0.55 | 0.48–0.52 |
+| Placebo, 5 copies: beat buy-and-hold, range | 5–18% | 37–53% | 33–42% | 32–41% |
 
 The placebo is a generous baseline. Shuffling spreads each period's overall rise evenly across its years, so the
-strategies most exposed to it keep winning year after year (76% in crypto with free trading). Real markets switch
-between bull and bear years (crypto fell in 2022 and rose in 2023), which breaks that persistence. Assets in the
-same year move together, so the by-year test is the more honest one; with only 4 crypto years it has little power
-(the smallest possible p is 0.0625). Charts: `figures/<run>_walkforward.png`.
+strategies most exposed to it keep winning year after year (58–76% in crypto with free trading). Real markets
+switch between bull and bear years (crypto fell in 2022 and rose in 2023), which breaks that persistence. Assets in
+the same year move together, so the by-year test is the more honest one; with only 4 crypto years it has little
+power (the smallest possible p is 0.0625). Charts: `figures/<run>_walkforward.png`.
 
 ### Bootstrap: Could the Out-of-Sample Result Be Luck?
 
@@ -430,7 +440,8 @@ blocks (crypto 168 hours, ETFs 21 days), paired with buy-and-hold of the same as
 
 | | Crypto, headline | Crypto, free trading | ETFs, headline | ETFs, free trading |
 | --- | --- | --- | --- | --- |
-| Winner's range excludes zero (placebo) | 0 of 10 (1) | 2 of 10 (4) | 2 of 20 (2) | 2 of 20 (2) |
+| Winner's range excludes zero | 0 of 10 | 2 of 10 | 2 of 20 | 2 of 20 |
+| Placebo, 5 copies: same, median (range) | 0 (0–1) | 2 (0–4) | 1 (0–3) | 3 (2–4) |
 | Winner minus buy-and-hold: clearly above / clearly below zero | 0 / 4 | 0 / 0 | 0 / 3 | 0 / 5 |
 | Median width of a winner's range | 2.45 | 2.34 | 1.26 | 1.28 |
 | Portfolio of winners, Sharpe (range) | 0.24 [−0.94, 1.40] | 1.47 [0.36, 2.66] | 0.18 [−0.40, 0.76] | 0.13 [−0.51, 0.80] |
@@ -445,22 +456,24 @@ than the median single asset's in Core Part 2 (0.98 vs. 0.77 in crypto; 0.77 vs.
 
 The ranges are wide: a single crypto asset's three-year Sharpe is uncertain by about ±1.2 (ETFs, eight years:
 about ±0.6), so one asset's out-of-sample result says little on its own. A positive Sharpe alone is not evidence
-of skill in a rising market: shuffled prices, which keep each period's overall rise, give 4 "significant" crypto
-winners with free trading. The comparison with buy-and-hold is the real test.
+of skill in a rising market: shuffled prices, which keep each period's overall rise, give up to 4 "significant"
+crypto winners with free trading. The comparison with buy-and-hold is the real test.
 
 ### What This Means
 
-Validation confirms Core Part 2 and sharpens it. Re-picking winners every year instead of once does not help:
-what looks like persistence at realistic costs is the cost effect already seen in Core Part 2, and shuffled prices
-produce it too. No asset's winner beat holding clearly, and as a portfolio, holding beat the winners at realistic
-costs (clearly in crypto). Core Part 2's finding that crypto trend is real before costs holds in a weaker form:
-with free trading the trend portfolio made money clearly above zero and somewhat more than holding, but not
-clearly more.
+Validation confirms Core Part 2 and sharpens it. Re-picking winners every year instead of once does not help: what
+looks like persistence at realistic costs is mostly the cost effect already seen in Core Part 2, and shuffled
+prices produce most of it too. No asset's winner beat holding clearly, and as a portfolio, holding beat the winners
+at realistic costs (clearly in crypto). Core Part 2's finding that crypto trend is real before costs holds in a
+weaker form: with free trading the trend portfolio made money clearly above zero and somewhat more than holding,
+but not clearly more.
 
 ### Caveats
 
 - **Short crypto history.** Four test years (2022–2025); the by-year tests have little power.
-- **One placebo copy**, and a generous one (see above).
+- **The placebo is generous** (see above), and its five-copy ranges were added after the results were in
+  (`make ranges`), so they describe the spread rather than test anything. Five copies show the spread, not its
+  tails.
 - **Asset-years are not independent**; the by-asset-year p-values overstate the evidence.
 - **The bootstrap assumes the out-of-sample period is representative** of what comes next. Block length was
   checked at half and double the default; the ranges barely change.
@@ -528,7 +541,9 @@ volatility, maximum drawdown, time in the market, cost sensitivity (Sharpe at he
 free trading), how a setting compares with its nearest neighbours in the grid, and strategy family; the fitted
 models see each one as its rank within the asset. Four rungs: the in-sample Sharpe (naive), cost sensitivity
 alone, logistic regression and boosted trees. Everything runs at headline costs and with free trading, on real
-prices and on the main study's shuffled-price placebo.
+prices and on the main study's shuffled-price placebo. `make ranges` (run 2026-12-05, after these results were
+in, so descriptive) repeats the placebo on five shuffled copies, each scored on its own; copy 0 is the main
+study's, and the real-price results are unchanged.
 
 **Scores.** AUC within each asset, averaged: the chance that the score ranks a surviving strategy above one that
 doesn't (0.5 = a coin flip). The filter test: in each asset, the top 10% of strategies by score (18 of 182),
@@ -539,44 +554,64 @@ naive picks (one-sided sign test).
 
 1. **No model beats the in-sample Sharpe by more than shuffled prices allow.** In no market or cost setting does a
    fitted model clearly beat the naive pick. The closest, logistic regression in crypto at realistic costs (picks'
-   Sharpe 0.23 vs. 0.17, better on 8 of 10 assets, p = 0.055), gains as much on shuffled prices (better on 7 of
-   10, Sharpe 0.19 vs. 0.08).
-2. **At realistic costs in crypto, every score ranks survivors well, and just as well on shuffled prices**
-   (AUC 0.804–0.878 real vs. 0.795–0.867 placebo). It is the cost effect again: cheap strategies lose less to
-   costs in both periods.
-3. **With free trading in crypto, the plain in-sample Sharpe does best** (AUC 0.805 vs. 0.644 on shuffled
-   prices), consistent with the trend found in Core Part 2 and Validation. The fitted models do worse
+   Sharpe 0.23 vs. 0.17, better on 8 of 10 assets, p = 0.055), does as well on shuffled prices: better on 7–9 of
+   10 in each of five copies, median Sharpe 0.19 vs. −0.00.
+2. **At realistic costs in crypto, every score ranks survivors well, and shuffled prices can too** (AUC
+   0.804–0.878 real; per copy 0.673–0.904, medians 0.699–0.796). It is the cost effect again: cheap strategies
+   lose less to costs in both periods. Real prices rank better than the typical copy, but every fitted rung is
+   inside the copies' range; only the naive Sharpe (0.862) is above all five (0.692–0.850).
+3. **With free trading in crypto, the plain in-sample Sharpe does best** (AUC 0.805 vs. 0.561–0.644 on five
+   shuffled copies), consistent with the trend found in Core Part 2 and Validation. The fitted models do worse
    (0.559–0.602): what they learned from 2019–2022 did not carry into 2023–2025 (logistic regression: fit 0.80,
    test 0.60), and boosted trees overfit (fit 0.96, test 0.56).
 4. **In ETFs every score is close to chance** (AUC 0.470–0.579), and shuffled prices score about the same or
-   higher (0.477–0.645).
+   higher (copy medians 0.477–0.624).
 5. **At realistic costs, the picks almost never beat holding.** In crypto none of the top picks beat
    buy-and-hold of the same asset (0% for every rung); in ETFs 8–11% did. With free trading, the crypto picks'
    median Sharpe (0.74–0.88) is close to buy-and-hold's 0.77, and 41–48% of the picks beat it.
 
 ### Results by Rung
 
-Headline = the realistic cost setting of Core Part 1; Free = free trading. AUC within each asset, with the
-placebo's in brackets. Top-10% Sharpe: median across assets of the picks' mean out-of-sample Sharpe. Beat naive:
-assets where the picks did better than the naive picks (sign test p).
+Headline = the realistic cost setting of Core Part 1; Free = free trading. AUC within each asset, with the median
+of the five placebo copies in brackets (ranges in the table after each market). Top-10% Sharpe: median across
+assets of the picks' mean out-of-sample Sharpe. Beat naive: assets where the picks did better than the naive picks
+(sign test p).
 
 Crypto long-only (10 assets; AVAX and SOL are predicted but have too little history before 2021 to train on):
 
 | Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
 | --- | --- | --- | --- | --- | --- | --- |
-| In-sample Sharpe (naive) | 0.862 (0.830) | 0.17 | — | 0.805 (0.644) | 0.88 | — |
-| Cost sensitivity only | 0.878 (0.867) | 0.22 | 7 of 10 (0.17) | 0.486 (0.736) | 0.75 | 4 of 10 (0.83) |
-| Logistic regression | 0.851 (0.845) | 0.23 | 8 of 10 (0.055) | 0.602 (0.706) | 0.82 | 4 of 10 (0.83) |
-| Boosted trees | 0.804 (0.795) | 0.13 | 2 of 10 (0.99) | 0.559 (0.665) | 0.74 | 2 of 10 (0.99) |
+| In-sample Sharpe (naive) | 0.862 (0.714) | 0.17 | — | 0.805 (0.599) | 0.88 | — |
+| Cost sensitivity only | 0.878 (0.796) | 0.22 | 7 of 10 (0.17) | 0.486 (0.586) | 0.75 | 4 of 10 (0.83) |
+| Logistic regression | 0.851 (0.703) | 0.23 | 8 of 10 (0.055) | 0.602 (0.651) | 0.82 | 4 of 10 (0.83) |
+| Boosted trees | 0.804 (0.699) | 0.13 | 2 of 10 (0.99) | 0.559 (0.613) | 0.74 | 2 of 10 (0.99) |
+
+Crypto placebo, each of the five copies alone (range):
+
+| Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
+| --- | --- | --- | --- | --- | --- | --- |
+| In-sample Sharpe (naive) | 0.692–0.850 | −0.02–0.43 | — | 0.561–0.644 | 0.59–0.89 | — |
+| Cost sensitivity only | 0.757–0.904 | 0.02–0.53 | 7–10 of 10 | 0.567–0.736 | 0.43–0.87 | 2–7 of 10 |
+| Logistic regression | 0.692–0.891 | −0.01–0.51 | 7–9 of 10 | 0.609–0.814 | 0.45–0.79 | 2–7 of 10 |
+| Boosted trees | 0.673–0.872 | 0.08–0.47 | 4–10 of 10 | 0.586–0.819 | 0.45–0.81 | 4–8 of 10 |
 
 ETFs (20 assets; XLRE is predicted but has too little history before 2011 to train on):
 
 | Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
 | --- | --- | --- | --- | --- | --- | --- |
-| In-sample Sharpe (naive) | 0.550 (0.595) | 0.02 | — | 0.543 (0.571) | 0.06 | — |
+| In-sample Sharpe (naive) | 0.550 (0.596) | 0.02 | — | 0.543 (0.624) | 0.06 | — |
 | Cost sensitivity only | 0.470 (0.517) | −0.02 | 5 of 20 (0.99) | 0.485 (0.477) | 0.02 | 4 of 20 (1.00) |
-| Logistic regression | 0.579 (0.645) | 0.01 | 9 of 20 (0.75) | 0.536 (0.611) | 0.04 | 10 of 20 (0.59) |
-| Boosted trees | 0.552 (0.631) | −0.01 | 9 of 20 (0.75) | 0.527 (0.591) | 0.02 | 9 of 20 (0.75) |
+| Logistic regression | 0.579 (0.563) | 0.01 | 9 of 20 (0.75) | 0.536 (0.609) | 0.04 | 10 of 20 (0.59) |
+| Boosted trees | 0.552 (0.574) | −0.01 | 9 of 20 (0.75) | 0.527 (0.591) | 0.02 | 9 of 20 (0.75) |
+
+ETF placebo, each of the five copies alone (range):
+
+| Rung | Headline: AUC | Headline: top-10% Sharpe | Headline: beat naive | Free: AUC | Free: top-10% Sharpe | Free: beat naive |
+| --- | --- | --- | --- | --- | --- | --- |
+| In-sample Sharpe (naive) | 0.572–0.703 | 0.09–0.22 | — | 0.571–0.666 | 0.08–0.23 | — |
+| Cost sensitivity only | 0.501–0.585 | −0.04–0.11 | 2–10 of 20 | 0.462–0.565 | −0.04–0.11 | 4–8 of 20 |
+| Logistic regression | 0.495–0.673 | 0.04–0.21 | 1–14 of 20 | 0.374–0.635 | −0.02–0.22 | 3–14 of 20 |
+| Boosted trees | 0.501–0.677 | 0.01–0.19 | 0–14 of 20 | 0.430–0.636 | 0.07–0.23 | 2–10 of 20 |
 
 Buy-and-hold, median asset, out of sample: 0.77 (crypto), 0.56 (ETFs). Share of strategies surviving out of
 sample: crypto 41% at headline costs and 91% with free trading; ETFs 51% and 54%. Boosted trees fit their training
@@ -597,7 +632,9 @@ in-sample Sharpe already captures it.
   large differences can show up.
 - **"Survive" means a Sharpe above zero,** not beating buy-and-hold; the picks' record against holding is reported
   separately.
-- **One placebo copy.**
+- **The placebo ranges were added after the fact.** The five-copy ranges (`make ranges`) came after these results,
+  so they are descriptive. They show that the main study's one copy sat at the high end of the placebo AUCs in
+  crypto at realistic costs. The comparison that tests skill, picks against the naive pick, still shows no edge.
 - **The features overlap** (a setting's Sharpe, its neighbours' Sharpe and the gap between them), so the logistic
   coefficients are best read as a pattern: at realistic costs in crypto the model leaned on the neighbours' Sharpe
   and on cost sensitivity, and in ETFs on spending less time in the market.

@@ -22,8 +22,9 @@ realistic setting for Binance spot), 986 of 1,820 strategy–asset pairs looked 
   (crypto) and 0.01 (ETFs), against 0.77 and 0.56 for buy-and-hold. None of the crypto strategies the test
   rejected beat buy-and-hold (5 of 328 did with a quarter of the order size, against 1 of 411 on shuffled
   prices: thin evidence, p = 0.06).
-- **Re-testing confirms it.** Walk-forward and bootstrap checks show no skill beyond shuffled-price placebo data,
-  and no model picks survivors better than the in-sample Sharpe beyond what placebo data allows.
+- **Re-testing confirms it.** Walk-forward and bootstrap checks show no clear skill beyond shuffled-price placebo
+  data, and no model picks survivors better than the in-sample Sharpe beyond what placebo data allows (checked
+  on five shuffled copies).
 - **The one real signal:** crypto trend-following with free trading, clearly positive out of sample but not clearly
   better than holding.
 - **A published rule, tested after publication:** Faber's 10-month rule passes its pre-registered test
