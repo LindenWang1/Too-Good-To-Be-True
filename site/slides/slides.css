@@ -68,6 +68,19 @@ p, h1, h2, h3 { margin: 0; }
 .hero .vs span { font: 500 24px var(--mono); color: var(--muted); }
 .sub { font-family: var(--serif); font-size: 84px; line-height: 1.05; color: #4B5960; max-width: 1400px; text-wrap: balance; }
 .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.sub em { font-style: italic; color: var(--blue-ink); }
+
+/* ---------- story devices: a kicker over the title, the research question, a quote, the audience's guess ---------- */
+.kicker { font: 500 26px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--blue-ink); margin-bottom: -26px; }
+section.dark .kicker { color: var(--teal); }
+.ask { font: 400 64px/1.1 var(--serif); color: #F4F6F7; max-width: 1500px; text-wrap: balance; }
+.ask em { font-style: italic; color: var(--teal); }
+.quote { margin: 0; border-left: 6px solid var(--blue); padding: 4px 0 4px 40px; display: flex; flex-direction: column; gap: 16px; }
+.quote p { font: italic 400 60px/1.1 var(--serif); color: var(--ink); text-wrap: balance; }
+.quote cite { font: 400 25px var(--mono); font-style: normal; color: var(--muted); }
+.guess { align-self: flex-start; background: #FFFFFF; border-radius: 18px; padding: 22px 34px; font-size: 36px; color: var(--ink);
+  box-shadow: 0 10px 34px rgba(20, 30, 36, 0.07); border-left: 8px solid var(--blue); }
+.guess b { color: var(--blue-ink); font-weight: 600; margin-right: 10px; }
 
 /* ---------- numbered columns (the three filters, the closing questions) ---------- */
 .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
@@ -82,6 +95,9 @@ p, h1, h2, h3 { margin: 0; }
 .pair .num.blue { color: var(--blue-ink); }
 .pair .num small { font-size: 0.72em; letter-spacing: -2px; }
 .pair .cap { font-size: 32px; line-height: 1.3; color: var(--body); margin-top: 10px; }
+section.dark .pair .num { color: #F4F6F7; }
+section.dark .pair .num.blue { color: var(--teal); }
+section.dark .pair .cap { color: #B9C3C9; }
 
 /* ---------- dark chart card ---------- */
 .card { background: var(--card); border-radius: 26px; box-shadow: 0 20px 50px rgba(20, 30, 36, 0.18); color: var(--card-text);
@@ -94,6 +110,7 @@ p, h1, h2, h3 { margin: 0; }
 .card .cb { padding: 28px 40px 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .below { margin-top: -18px; }
 .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.grow.wide { gap: 80px; }
 
 /* horizontal bars, drawn by slides.js from data-v (scaled by the chart's data-max) */
 .bars { --label: 500px; --extra: 0px; display: flex; flex-direction: column; gap: 18px; position: relative; }
