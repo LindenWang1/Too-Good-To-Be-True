@@ -40,7 +40,7 @@
 <aside>About 10 seconds. Say the title and move on; the next slide does the work. (Press L or use the menu at the bottom to switch between the 5, 8 and 12-minute versions; N opens these notes. The 5-minute talk is the story alone: the hook, the thesis, the method and one slide per test. The 8-minute talk adds the evidence behind each test, the twist, the limits and the live demo. The 12-minute talk adds the detailed charts. Appendix slides at the end are for questions only.)</aside>
 </section>
 
-<section id="hook" data-min="5" data-section="Opening" data-src="Cardano (ADA), hourly, 2019–2022 · 20/100-hour moving-average crossover, in-sample, no costs · read off a chart in notes/eda.md">
+<section id="hook" data-min="5" data-section="Opening" data-src="Cardano (ADA), hourly, 2019–2022 · 20/100-hour moving-average crossover, no costs · approximate, from notes/eda.md">
 <p class="kicker">A backtest · Cardano · 2019–2022</p>
 <h2 class="narrow">On paper, one simple trading rule turned $1 into $8 on Cardano</h2>
 <div class="grow">
@@ -53,7 +53,7 @@
 <aside>About 20 seconds. Open with the question, not with yourself. "Here's a trading rule. On Cardano from 2019 to 2022 it turned a dollar into about eight. Just buying and holding made about six, with a much bigger crash on the way. Hands up if you'd put money on it." Pause for hands. (It is a plain 20/100-hour moving-average crossover, in-sample, with no costs. Both figures are read off a log-scale chart in the exploratory analysis, so they are approximate.) Transition: "Here's the catch."</aside>
 </section>
 
-<section id="catch" data-min="5" data-section="Opening" class="dark" data-src="Crypto long-only, hourly, 2019–2022, free trading · significant: over 95% probability the true Sharpe is above 0 · shuffled figures average 5 copies">
+<section id="catch" data-min="5" data-section="Opening" class="dark" data-src="Crypto long-only, hourly, 2019–2022, free trading · significant: P(true Sharpe &gt; 0) above 95% · shuffled: mean of 5 copies">
 <p class="kicker">The catch</p>
 <h2>A backtest like that was easy to find: 986 of the 1,820 we tried looked significant</h2>
 <div class="grow">
@@ -86,7 +86,7 @@
 <aside>About 20 seconds. Make it about the audience: "Anyone selling you a strategy shows you a backtest: trading bots, courses, funds, even published papers." Then the quote. Harvey, Liu and Zhu looked at hundreds of published return factors and argued that, once you count how many were tried, a new result should clear a t-ratio of about 3, not 2, and that most claimed findings are likely false. "So the skill isn't finding a good backtest. It's knowing which ones to throw away."</aside>
 </section>
 
-<section id="method" data-min="5" data-section="Opening" class="dark" data-src="Crypto: 10 coins, Binance, hourly · ETFs: 20 US funds, daily · test data sealed until the analysis plan was committed">
+<section id="method" data-min="5" data-section="Opening" class="dark" data-src="Crypto: 10 coins, Binance, hourly · ETFs: 20 US funds, daily · test data sealed until the analysis plan was set">
 <p class="kicker">The method</p>
 <h2>Every strategy faced three tests in order, and so did its placebo</h2>
 <div class="flow in">
@@ -96,7 +96,7 @@
 <div class="arr"></div>
 <div class="box"><p class="n">Test 2</p><p class="t">Luck</p><p class="d">The Deflated Sharpe test counts every setting tried</p></div>
 <div class="arr"></div>
-<div class="box q"><p class="n">Test 3</p><p class="t">In advance</p><p class="d">Pick winners using only data from before 2023</p></div>
+<div class="box"><p class="n">Test 3</p><p class="t">In advance</p><p class="d">Pick winners using only data from before 2023</p></div>
 </div>
 <div class="panels in" style="--i: 1;">
 <div class="panel"><p class="k">Placebo</p><p class="d">54,600 more backtests on prices shuffled in blocks of a day (crypto) or a week (ETFs): the same overall rise, every real pattern destroyed</p></div>
@@ -115,6 +115,7 @@
 <div class="stat in" style="--i: 1;"><p class="num b">1.04 <small>ms</small></p><p class="cap">C++ engine, per backtest, with the same trades and equity</p></div>
 <div class="stat in" style="--i: 2;"><p class="num">316,680</p><p class="cap">backtests in about 42 minutes: 262,080 on real prices and 54,600 on shuffled ones</p></div>
 </div>
+<p class="so in" style="--i: 3;">That speed is what made it affordable to run every test a second time, on shuffled prices.</p>
 </div>
 <aside>About 20 seconds. The Python engine is the readable reference; the C++ one must match it trade for trade, within 1e-9 on equity, on every strategy and cost setting. That speed is what made 316,680 backtests fit in about 42 minutes. Transition: "So, test one."</aside>
 </section>
@@ -133,7 +134,7 @@
 <aside>About 10 seconds. "Here are the 1,820, one dot each. The 986 lit up are the ones that looked significant when trading was free. Watch these dots." Now charge them what trading really costs.</aside>
 </section>
 
-<section id="cost-bars" data-min="5" data-section="Costs" data-src="Crypto long-only, hourly, in-sample 2019–2022 · each bar adds one cost to free trading · every backtest trades a $1M account">
+<section id="cost-bars" data-min="5" data-section="Costs" data-src="Crypto long-only, hourly, in-sample 2019–2022 · each bar adds one cost to free trading · $1M account">
 <p class="kicker">Test 1 · Costs</p>
 <h2 class="narrow">The hidden cost isn't the fee: moving the price costs twice as much</h2>
 <div class="ev">
@@ -157,9 +158,9 @@
 <h2 class="narrow">At Binance's 10 bps fee, market impact removes three in four of the survivors</h2>
 <div class="chart in" style="flex: 1; justify-content: center;">
 <p class="ct">Strategies still significant, of 986, as the fee per trade rises
-<span class="key"><span><i class="b"></i>Fee only</span><span><i></i>Fee and spread</span><span><i class="o"></i>Fee, spread and market impact</span></span></p>
+<span class="key"><span><i class="b"></i>Fee only</span><span><i class="dash"></i>Fee and spread</span><span><i class="o"></i>Fee, spread and market impact</span></span></p>
 <div class="linechart" aria-label="Strategies still significant as the fee rises from 0 to 20 bps" data-x="0|5|10|20" data-ymax="1000" data-yticks="0|250|500|750|1000"
-data-series='[{"name":"Fee only","c":"blue","v":[902,781,680,524]},{"name":"Fee and spread","c":"gray","v":[880,763,657,508]},{"name":"Fee, spread and impact","c":"orange","v":[256,198,158,105]}]'
+data-series='[{"name":"Fee only","c":"blue","v":[902,781,680,524]},{"name":"Fee and spread","c":"gray","d":1,"v":[880,763,657,508]},{"name":"Fee, spread and impact","c":"orange","v":[256,198,158,105]}]'
 data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":2,"t":"158 at realistic costs","dx":24,"dy":-24}]'></div>
 </div>
 <aside>About 30 seconds. Read across: raising the fee from 0 to 20 bps removes strategies steadily, and the spread barely matters. Adding market impact drops the count to about a quarter at every fee. At Binance's regular 10 bps, 680 survive the fee and spread alone; with impact, 158.</aside>
@@ -187,7 +188,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 
 <!-- ===================== TEST 2: LUCK ===================== -->
 
-<section id="act-luck" data-min="5" data-section="Luck" class="dark" data-src="Crypto long-only, hourly, 2019–2022 · realistic costs: 10 bps fee, spread, impact for a $1M account, one hour of delay">
+<section id="act-luck" data-min="5" data-section="Luck" class="dark" data-src="Crypto long-only, hourly, 2019–2022 · realistic costs: 10 bps fee, spread, impact on $1M, one hour of delay">
 <div class="act">
 <div>
 <p class="kicker">Test 2 · Luck</p>
@@ -243,6 +244,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="stat in" style="--i: 1;"><p class="lbl">Tested on 2023–2025</p><p class="num o">0.07</p><p class="cap">The same ten strategies on years they hadn't seen</p></div>
 <div class="stat in" style="--i: 2;"><p class="lbl">Against simply holding</p><p class="num o">0 of 10</p><p class="cap">beat buy and hold. Nor did any of the 158 the test rejected.</p></div>
 </div>
+<p class="so in" style="--i: 3;">The luck test wasn't too strict. Ignoring it would have meant buying strategies that trailed simply holding.</p>
 </div>
 <aside>About 30 seconds. Answer the obvious objection. "Maybe the test is just too strict. So ignore it and do what most people do: take each coin's best backtest." Its median Sharpe falls from 1.03 to 0.07 on 2023–2025 data, and none of the 10 beats holding. And none of the 158 the test turned away beat holding either. The test was right.</aside>
 </section>
@@ -257,6 +259,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="stat in" style="--i: 2;"><p class="lbl">ETFs · median strategy</p><p class="num o">0.01</p><p class="cap">0.55 below holding</p></div>
 <div class="stat in" style="--i: 3;"><p class="lbl">ETFs · buy and hold</p><p class="num">0.56</p><p class="cap">The benchmark</p></div>
 </div>
+<p class="so in" style="--i: 4;">Holding pays no costs here, but it trades once, so costs would barely change it.</p>
 </div>
 <aside>About 25 seconds. The typical strategy is far below simply holding in both markets. Holding pays no costs here, but it trades once, so costs would barely change it.</aside>
 </section>
@@ -275,7 +278,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <aside>About 10 seconds. "Nothing passed. But maybe picking once was the mistake. Two smarter ways to choose: re-pick the winner every year, or train a model on everything we know about each strategy."</aside>
 </section>
 
-<section id="predict-sum" data-min="5" data-max="5" data-section="Prediction" data-src="Crypto at realistic costs · walk-forward 2022–2025 · model trained only on data from before 2023 · AUC: 0.5 is a coin flip">
+<section id="predict-sum" data-min="5" data-max="5" data-section="Prediction" data-src="Crypto at realistic costs · re-picked yearly, 2022–2025 · model trained on data before 2023 · AUC 0.5 = coin flip">
 <p class="kicker">Test 3 · Prediction</p>
 <h2 class="narrow">Smarter ways of choosing did no better on real prices than on noise</h2>
 <div class="grow">
@@ -299,11 +302,12 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="stat in" style="--i: 1;"><p class="lbl">Shuffled prices</p><p class="num g">63%</p><p class="cap">The placebo baseline, with nothing to find</p></div>
 <div class="stat in" style="--i: 2;"><p class="lbl">Against holding</p><p class="num o">13%</p><p class="cap">of the time past winners beat simply holding</p></div>
 </div>
+<p class="so in" style="--i: 3;">Picking after costs favours slow rules, and fast rules lose to costs every year, real or shuffled. That is a cost effect, not skill.</p>
 </div>
 <aside>About 30 seconds. On its own, 66% sounds like skill. The placebo says otherwise: on shuffled prices, where there is nothing to find, the past winner wins 63% of the time. It's a cost effect: a winner picked after costs is a slow rule, and fast rules lose to costs every year, real or shuffled.</aside>
 </section>
 
-<section id="twist" data-min="8" data-section="Prediction" class="dark" data-src="Logistic regression on every trait of every strategy · crypto at realistic costs · trained only on data from before 2023">
+<section id="twist" data-min="8" data-section="Prediction" class="dark" data-src="Logistic regression on every strategy trait · crypto at realistic costs · trained only on data from before 2023">
 <p class="kicker">The twist</p>
 <h2 class="narrow">The model looked skilled, until we ran it on noise</h2>
 <div class="grow">
@@ -369,7 +373,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <aside>About 35 seconds. A check from outside the grid. Mebane Faber published this rule in 2006: hold an asset only while its price is above its 10-month average. Every year since is data he could not have fitted, and the pass criteria were committed before any code ran. It passes all three, but the pass comes from sidestepping 2008–09: it works like insurance, and it costs return. Blue marks where the rule wins, orange where it loses.</aside>
 </section>
 
-<section id="account" data-min="12" data-section="What held up" data-src="Crypto long-only at realistic costs, in-sample · account sizes from halving and doubling the impact coefficient · buy and hold: 1.04">
+<section id="account" data-min="12" data-section="What held up" data-src="Crypto long-only, realistic costs, in-sample · sizes from halving and doubling the impact coefficient · holding: 1.04">
 <p class="kicker">What held up · Account size</p>
 <h2 class="narrow">Smaller orders cost less, but still nothing passed the luck test</h2>
 <div class="ev">
@@ -392,6 +396,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="stat in"><p class="lbl">On paper · 2019–2022</p><p class="num g">8×</p><p class="cap">One rule on one coin: free trading, picked with hindsight</p></div>
 <div class="stat in" style="--i: 1;"><p class="lbl">On new data · 2023–2025</p><p class="num o">0 of 10</p><p class="cap">coins where the best backtest beat simply holding after costs</p></div>
 </div>
+<p class="so in" style="--i: 2;">Real arithmetic on real prices, just not a real edge: free trading, on the data it was chosen on.</p>
 </div>
 <aside>About 15 seconds. Close the loop from the opening. "That 8× was real arithmetic on real prices. It just wasn't a real edge: it was free trading, on the data it was chosen on. Charge real costs and test on years it had never seen, and the best backtest on each coin beat simply holding on zero of ten." Their median Sharpe fell from 1.03 to 0.07. Pause before the next slide.</aside>
 </section>
@@ -542,6 +547,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
     <option value="5">5 min</option><option value="8">8 min</option><option value="12">12 min</option>
   </select></label>
   <button id="backups"></button>
+  <button id="gridBtn">Overview (O)</button>
   <button id="notesBtn">Notes (N)</button>
   <button id="full">Full screen (F)</button>
   <button id="helpBtn">?</button>
@@ -551,6 +557,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
   <p><b>Keys</b></p>
   <p><kbd>&rarr;</kbd> <kbd>Space</kbd> next &nbsp; <kbd>&larr;</kbd> previous &nbsp; <kbd>Home</kbd> <kbd>End</kbd></p>
   <p><kbd>N</kbd> speaker notes with timings &nbsp; <kbd>F</kbd> full screen</p>
+  <p><kbd>O</kbd> overview of every slide; click one to open it</p>
   <p>Keys pause while you type in the live demo.</p>
   <p><kbd>L</kbd> cycle talk length (5, 8, 12 min) &nbsp; <kbd>B</kbd> appendix slides on or off</p>
   <p>Links: <code>?length=8</code>, <code>?notes=1</code>, <code>#funnel</code>. Print to PDF for a handout of the chosen length.</p>

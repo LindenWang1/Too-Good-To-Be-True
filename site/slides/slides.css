@@ -57,6 +57,8 @@ section.dark .lede { color: var(--d-body); }
 section.orange .lede { color: #FFF2EC; max-width: 1380px; }
 .note { font-size: 25px; line-height: 1.45; color: var(--body); max-width: 1300px; text-wrap: pretty; }
 section.dark .note { color: var(--d-body); }
+.so { font-size: 31px; line-height: 1.45; color: var(--ink); max-width: 1400px; text-wrap: pretty; }
+section.dark .so { color: var(--d-text); }
 .spacer { flex: 1; }
 .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 44px; }
 .nw { white-space: nowrap; }
@@ -108,7 +110,7 @@ section.dark .callout .cap { color: var(--d-body); }
 .key i { display: inline-block; width: 22px; height: 14px; border-radius: 3px; margin-right: 10px; vertical-align: 1px; background: var(--gray); }
 .key i.b { background: var(--blue); }
 .key i.o { background: var(--orange); }
-.key i.s { background: #9FC0D8; }
+.key i.dash { background: repeating-linear-gradient(90deg, var(--gray) 0 7px, transparent 7px 11px); }
 .chart-note { font-size: 23px; line-height: 1.45; color: var(--body); max-width: 1180px; }
 
 /* horizontal bars: label, light track, mono value (slides.js sets each bar's width from data-v / data-max) */
@@ -137,6 +139,7 @@ section.active .hbars .t i::after { width: var(--w); }
 .linechart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .linechart .gl { stroke: #CDD5DA; stroke-width: 2; }
 .linechart .tk { font: 500 22px var(--mono); fill: var(--muted); }
+.linechart .ln.dash { stroke-dasharray: 2 16; }
 .linechart .ln { fill: none; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
 .linechart .mark { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 8 8; }
 .linechart .ann { font: 600 24px var(--sans); fill: var(--ink); }
@@ -235,11 +238,15 @@ section.active .in { animation: rise 480ms ease-out both; animation-delay: calc(
 
 /* ---------- footer, added to each slide by slides.js: the source on the left, the page on the right ---------- */
 .foot { position: absolute; left: 150px; right: 150px; bottom: 56px; display: flex; justify-content: space-between; align-items: baseline; gap: 60px;
-  font: 400 21px var(--mono); color: var(--src); }
-.foot .src { max-width: 1450px; }
+  font: 400 20px var(--mono); color: var(--src); }
+.foot .src { max-width: 1500px; }
 section.dark .foot { color: var(--d-muted); }
 section.orange .foot { color: #FBD9CB; }
 #cover .foot { display: none; }
+#close h2 { font-size: 84px; line-height: 1.08; max-width: 1500px; }
+#close .panel { padding: 36px 38px; gap: 16px; }
+#close .panel .t { font-size: 38px; }
+#close .panel .d { font-size: 28px; }
 
 /* ---- web app shell (everything above is the slide design) ---- */
 * { box-sizing: border-box; }
@@ -271,6 +278,17 @@ body.notes-open #notes { display: block; }
 #help div { background: #F6F8F9; color: var(--ink); border-radius: 8px; padding: 24px 28px; font: 16px/1.7 var(--sans); max-width: 520px; }
 #help p { margin: 0; }
 #help kbd { font: 600 13px var(--mono); background: #E9EDEF; border: 1px solid #D3DADF; border-radius: 4px; padding: 1px 6px; }
+
+/* overview: press O to see every slide of this talk length as a grid of tiles, then click one to open it */
+body.overview #viewport { overflow-y: auto; }
+body.overview #stage { position: static; transform: none !important; width: auto; height: auto; display: grid;
+  grid-template-columns: repeat(4, max-content); gap: 22px; justify-content: center; padding: 28px 0 90px; }
+body.overview #stage > section { position: relative; inset: auto; display: none; zoom: var(--z, 0.2); cursor: pointer; }
+body.overview #stage > section.in-deck { display: flex; visibility: visible; }
+body.overview #stage > section.active { outline: 14px solid var(--orange); }
+body.overview .hbars .t i::after { width: var(--w); transition: none; }
+body.overview .waffle i.on { background: var(--blue-soft); }
+body.overview .in { animation: none !important; }
 
 @media print {
   html, body { overflow: visible; background: none; }

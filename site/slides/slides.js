@@ -1,5 +1,5 @@
 // Slide viewer for the final talk. No build step, no dependencies.
-// Keys: arrows / space / PageUp-Down to move, N notes, F fullscreen, L talk length, B backups, ? help.
+// Keys: arrows / space / PageUp-Down to move, O overview, N notes, F fullscreen, L talk length, B appendix, ? help.
 (function () {
   const stage = document.getElementById("stage");
   const all = [...stage.querySelectorAll(":scope > section")];
@@ -22,7 +22,7 @@
 
   // Line charts: data-x (x values), data-series (JSON: name, colour variable, values), optional data-mark (an x to flag).
   document.querySelectorAll(".linechart").forEach(ch => {
-    const W = 1580, H = 400, L = 100, R = 120, T = 20, B = 56;
+    const W = 1580, H = 440, L = 100, R = 120, T = 20, B = 56;
     const xs = split(ch.dataset.x).map(Number), series = JSON.parse(ch.dataset.series);
     const ymax = +ch.dataset.ymax, yt = split(ch.dataset.yticks).map(Number);
     const X = v => L + ((W - L - R) * (v - xs[0])) / (xs[xs.length - 1] - xs[0]);
@@ -37,7 +37,7 @@
     }
     series.forEach(s => {
       const c = col(s.c);
-      g += `<polyline class="ln" stroke="${c}" points="${s.v.map((v, k) => `${X(xs[k])},${Y(v)}`).join(" ")}"/>`;
+      g += `<polyline class="ln${s.d ? " dash" : ""}" stroke="${c}" points="${s.v.map((v, k) => `${X(xs[k])},${Y(v)}`).join(" ")}"/>`;
       s.v.forEach((v, k) => { g += `<circle r="9" fill="${c}" cx="${X(xs[k])}" cy="${Y(v)}"/>`; });
     });
     // End values in each line's colour, pushed apart so close lines stay readable.
@@ -96,6 +96,14 @@
     const vp = document.getElementById("viewport").getBoundingClientRect();
     const k = Math.min(vp.width / 1920, vp.height / 1080);
     stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+    // Overview tiles: four across, filling the window's width.
+    stage.style.setProperty("--z", Math.max(0.08, (vp.width - 5 * 22 - 20) / 4 / 1920).toFixed(4));
+  }
+
+  function overview(on = !body.classList.contains("overview")) {
+    body.classList.toggle("overview", on);
+    fit();
+    if (on) deck[idx].scrollIntoView({ block: "center" });
   }
 
   function minutes(s) {
@@ -107,6 +115,7 @@
     idx = Math.max(0, Math.min(deck.length - 1, i));
     const s = deck[idx];
     all.forEach(x => x.classList.toggle("active", x === s));
+    if (body.classList.contains("overview")) s.scrollIntoView({ block: "nearest" });
     document.getElementById("count").textContent = `${idx + 1} / ${deck.length}`;
     const main = deck.filter(x => !x.dataset.backup);
     const total = main.reduce((a, x) => a + minutes(x), 0);
@@ -138,7 +147,8 @@
   document.addEventListener("keydown", e => {
     if (["SELECT", "INPUT"].includes(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
-    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); show(idx + 1); }
+    if (body.classList.contains("overview") && k === "Enter") { e.preventDefault(); overview(false); }
+    else if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); show(idx + 1); }
     else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); show(idx - 1); }
     else if (k === "Home") show(0);
     else if (k === "End") show(deck.length - 1);
@@ -146,8 +156,9 @@
     else if (k === "f" || k === "F") toggleFull();
     else if (k === "l" || k === "L") setLength(LENGTHS[(LENGTHS.indexOf(length) + 1) % LENGTHS.length]);
     else if (k === "b" || k === "B") { backups = !backups; const cur = deck[idx]; build(); show(Math.max(0, deck.indexOf(cur))); }
+    else if (k === "o" || k === "O") overview();
     else if (k === "?") document.getElementById("help").classList.toggle("open");
-    else if (k === "Escape") document.getElementById("help").classList.remove("open");
+    else if (k === "Escape") { document.getElementById("help").classList.remove("open"); overview(false); }
   });
 
   function toggleFull() {
@@ -157,6 +168,11 @@
 
   // Click the right or left third of the slide to move; swipe on touch screens.
   document.getElementById("viewport").addEventListener("click", e => {
+    if (body.classList.contains("overview")) {
+      const s = e.target.closest("#stage > section");
+      if (s && deck.includes(s)) { overview(false); show(deck.indexOf(s)); }
+      return;
+    }
     if (e.target.closest("a, .demo")) return;
     show(e.clientX > window.innerWidth / 3 ? idx + 1 : idx - 1);
   });
@@ -172,6 +188,7 @@
   document.getElementById("next").onclick = e => { e.stopPropagation(); show(idx + 1); };
   document.getElementById("notesBtn").onclick = () => { body.classList.toggle("notes-open"); fit(); };
   document.getElementById("full").onclick = toggleFull;
+  document.getElementById("gridBtn").onclick = () => overview();
   document.getElementById("backups").onclick = () => { backups = !backups; const cur = deck[idx]; build(); show(Math.max(0, deck.indexOf(cur))); };
   document.getElementById("length").onchange = e => setLength(+e.target.value);
   document.getElementById("helpBtn").onclick = () => document.getElementById("help").classList.add("open");
