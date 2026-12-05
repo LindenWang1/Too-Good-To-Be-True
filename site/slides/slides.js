@@ -22,10 +22,19 @@
       if (x.id === "cover") return;
       const f = document.createElement("p");
       f.className = "foot";
-      f.innerHTML = `<span>Too Good to Be True</span><span>${x.dataset.backup ? "BACKUP" : `${main.indexOf(x) + 1} / ${main.length}`}</span>`;
+      f.innerHTML = `<span>Too Good to Be True · Linden Wang</span><span>${x.dataset.backup ? "BACKUP" : `${main.indexOf(x) + 1} / ${main.length}`}</span>`;
       x.append(f);
     });
   }
+
+  // Section tracker in the top right of each content slide: where this slide sits in the story.
+  const SECTIONS = ["Costs", "Luck", "Prediction", "What survives"];
+  all.filter(s => s.dataset.section).forEach(s => {
+    const t = document.createElement("p");
+    t.className = "track";
+    t.innerHTML = SECTIONS.map(n => `<span${n === s.dataset.section ? ' class="on"' : ""}>${n}</span>`).join("");
+    s.append(t);
+  });
 
   function fit() {
     const vp = document.getElementById("viewport").getBoundingClientRect();
