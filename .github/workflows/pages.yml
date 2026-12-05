@@ -1,5 +1,5 @@
-# Publishes the site/ folder (the Backtest Reality Check and, later, the
-# scroll-story website) to GitHub Pages every time main changes.
+# Publishes the site/ folder (the Backtest Reality Check and the results
+# explorer) to GitHub Pages every time site/ changes on main.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: website
 
