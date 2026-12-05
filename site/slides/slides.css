@@ -218,7 +218,7 @@ section.dark .panel .k { color: var(--amber); }
 
 /* glossary cards: a term, its symbol or unit, what it means, and the rule of thumb used in this talk */
 .terms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-.term { background: var(--card); border-radius: 16px; padding: 32px 38px; display: grid; grid-template-columns: 1fr auto; gap: 10px 30px; align-items: baseline; }
+.term { background: var(--card); border-radius: 16px; padding: 32px 38px; display: grid; grid-template-columns: 1fr auto; gap: 10px 30px; align-items: baseline; align-content: start; }
 .term .t { font: 800 34px/1.2 var(--title); letter-spacing: -0.6px; color: var(--ink); }
 .term .u { font: 600 22px var(--mono); color: var(--blue-ink); text-align: right; }
 .term .d { grid-column: 1 / -1; font-size: 25px; line-height: 1.45; color: var(--body); text-wrap: pretty; }
