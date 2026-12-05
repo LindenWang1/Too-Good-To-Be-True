@@ -51,19 +51,31 @@
     ch.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ch.getAttribute("aria-label") || ""}">${g}</svg>`;
   });
 
-  // Cover art: a loose field of dots, most gray, a few orange. Seeded, so it looks the same every time.
-  document.querySelectorAll(".scatter").forEach(sc => {
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  // Cover art: the opening backtest's $1 growing to about $8, as rising bars; the last bar is the headline result.
+  document.querySelectorAll(".bars").forEach(el => {
+    const v = [1, 1.3, 1.15, 1.7, 2.4, 2.1, 3.2, 4.5, 3.9, 5.6, 6.8, 8];
+    const W = 700, H = 760, gap = 14, bw = (W - gap * (v.length - 1)) / v.length, top = 70;
     let g = "";
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 7; c++) {
-      if (rnd() < 0.18) continue;
-      const x = 60 + c * 106 + (rnd() - 0.5) * 70, y = 50 + r * 92 + (rnd() - 0.5) * 60;
-      const hot = Math.hypot(x - 400, y - 380) < 260 && rnd() < 0.42;
-      const rad = hot ? 8 + rnd() * 6 : 6 + rnd() * 4;
-      g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${hot ? (rnd() < 0.2 ? "#F4A98D" : "#D0532F") : "#5E6E7B"}"/>`;
-    }
-    sc.innerHTML = `<svg viewBox="0 0 760 760" aria-hidden="true">${g}</svg>`;
+    v.forEach((x, k) => {
+      const h = ((H - top) * x) / 8, last = k === v.length - 1;
+      g += `<rect x="${(k * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${last ? "#E0A43A" : k > 6 ? "#4A78BD" : "#34426B"}"/>`;
+    });
+    g += `<text class="lab" x="${W}" y="${top - 26}" text-anchor="end" fill="#E0A43A">$8</text>`;
+    g += `<text class="lab" x="0" y="${H - (H - top) / 8 - 22}" fill="#8E99B3">$1</text>`;
+    g += `<line x1="0" x2="${W}" y1="${H + 1}" y2="${H + 1}" stroke="#8E99B3" stroke-width="2"/>`;
+    g += `<text class="lab" x="0" y="${H + 52}" fill="#8E99B3" style="font-size:20px;font-weight:500">ON PAPER · CARDANO · 2019–2022</text>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H + 60}" aria-hidden="true">${g}</svg>`;
+  });
+
+  // Every slide with a title gathers what follows it into one block, centred in the space under the title.
+  all.forEach(sec => {
+    const h = sec.querySelector(":scope > h2");
+    if (!h) return;
+    const wrap = document.createElement("div");
+    wrap.className = "body";
+    [...sec.children].filter(c => c.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_PRECEDING && c.tagName !== "ASIDE")
+      .forEach(c => wrap.append(c));
+    h.after(wrap);
   });
 
   // Dot grids: one dot per strategy. data-on dots light up; data-was dots (from the step before) stay dim.
@@ -80,10 +92,18 @@
     // Footer: the slide's source (data-src) on the left, its page number on the right. Appendix slides are A1, A2, ...
     const main = deck.filter(x => !x.dataset.backup), extra = deck.filter(x => x.dataset.backup);
     all.forEach(x => {
-      x.querySelectorAll(":scope > .foot").forEach(e => e.remove());
+      x.querySelectorAll(":scope > .foot, :scope > .head").forEach(e => e.remove());
       x.classList.toggle("in-deck", deck.includes(x));
     });
+    // Header: the talk's name, and its sections in order with the current one marked.
+    const parts = [...new Set(main.map(x => x.dataset.section).filter(Boolean))];
     deck.forEach(x => {
+      const h = document.createElement("div");
+      h.className = "head";
+      h.innerHTML = `<span class="deck">Too Good to Be True</span><ol>` +
+        parts.map(p => `<li${p === x.dataset.section ? ' class="on"' : ""}>${p}</li>`).join("") +
+        (x.dataset.backup ? `<li class="on">Appendix</li>` : "") + `</ol>`;
+      x.prepend(h);
       const f = document.createElement("div");
       f.className = "foot";
       f.innerHTML = `<span class="src">${x.dataset.src || ""}</span>` +
