@@ -298,64 +298,63 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <aside>About 10 seconds. "Nothing passed. But maybe picking once was the mistake. Two smarter ways to choose: re-pick the winner every year, or train a model on everything we know about each strategy."</aside>
 </section>
 
-<section id="predict-sum" data-min="5" data-max="5" data-section="Prediction" data-src="Crypto at realistic costs · re-picked yearly, 2022–2025 · model trained on data before 2023 · AUC 0.5 = coin flip">
+<section id="predict-sum" data-min="5" data-max="5" data-section="Prediction" data-src="Crypto at realistic costs · re-picked yearly, 2022–2025 · model trained on data before 2023 · AUC 0.5 = coin flip · noise: range across 5 shuffled copies">
 <p class="kicker">Test 3 · Prediction</p>
-<h2 class="narrow">Smarter ways of choosing did no better on real prices than on noise</h2>
+<h2 class="narrow">Smarter ways of choosing scored well on noise too</h2>
 <div class="grow">
 <div class="stats" style="--n: 4; gap: 44px;">
 <div class="stat in"><p class="lbl">Winner · real</p><p class="num b">66%</p><p class="cap">Re-picking last year's winner beat the median strategy</p></div>
-<div class="stat in" style="--i: 1;"><p class="lbl">Winner · noise</p><p class="num g">63%</p><p class="cap">with nothing to find</p></div>
+<div class="stat in" style="--i: 1;"><p class="lbl">Winner · noise</p><p class="num g rng sm">55–63%</p><p class="cap">across five shuffles, with nothing to find</p></div>
 <div class="stat in" style="--i: 2;"><p class="lbl">Model · real</p><p class="num b">0.851</p><p class="cap">AUC of a model trained on every strategy trait</p></div>
-<div class="stat in" style="--i: 3;"><p class="lbl">Model · noise</p><p class="num g">0.845</p><p class="cap">AUC with nothing to predict</p></div>
+<div class="stat in" style="--i: 3;"><p class="lbl">Model · noise</p><p class="num g rng sm">0.69–0.89</p><p class="cap">AUC across five shuffles, with nothing to predict</p></div>
 </div>
 <p class="so in" style="--i: 4;">Both were picking cheap, slow strategies, which lose less to costs in any market, real or shuffled. That isn't skill.</p>
 </div>
-<aside>About 25 seconds. Two smarter ways to choose. Re-pick the best setting every year: last year's winner beats the median 66% of the time, which sounds like skill, until the placebo does 63%. Train a model on every trait of every strategy: an AUC of 0.85, a result you could publish, until the same model scores 0.845 on shuffled prices. Both were finding cheap strategies, not skilled ones.</aside>
+<aside>About 25 seconds. Two smarter ways to choose. Re-pick the best setting every year: last year's winner beats the median 66% of the time, which sounds like skill, until five shuffled copies do 55 to 63%. Train a model on every trait of every strategy: an AUC of 0.85, a result you could publish, until the same model scores 0.69 to 0.89 on shuffled prices. Both were finding cheap strategies, not skilled ones.</aside>
 </section>
 
-<section id="walkforward" data-min="8" data-section="Prediction" data-src="Crypto at realistic costs · each year's best setting chosen on all earlier years, 2022–2025">
+<section id="walkforward" data-min="8" data-section="Prediction" data-src="Crypto at realistic costs · each year's best setting chosen on all earlier years, 2022–2025 · shuffled: range across 5 copies">
 <p class="kicker">Test 3 · Re-pick every year</p>
-<h2 class="narrow">Last year's winner beat the median 66% of the time, and 63% on noise</h2>
+<h2 class="narrow">Last year's winner beat the median 66% of the time, and 55–63% on noise</h2>
 <div class="grow">
 <div class="stats">
 <div class="stat in"><p class="lbl">Real prices</p><p class="num b">66%</p><p class="cap">of the time the past winner beat the median strategy</p></div>
-<div class="stat in" style="--i: 1;"><p class="lbl">Shuffled prices</p><p class="num g">63%</p><p class="cap">The placebo baseline, with nothing to find</p></div>
+<div class="stat in" style="--i: 1;"><p class="lbl">Shuffled prices</p><p class="num g rng">55–63%</p><p class="cap">Five placebo copies, with nothing to find</p></div>
 <div class="stat in" style="--i: 2;"><p class="lbl">Against holding</p><p class="num o">13%</p><p class="cap">of the time past winners beat simply holding</p></div>
 </div>
-<p class="so in" style="--i: 3;">Picking after costs favours slow rules, and fast rules lose to costs every year, real or shuffled. That is a cost effect, not skill.</p>
+<p class="so in" style="--i: 3;">Picking after costs favours slow rules, and fast rules lose to costs every year, real or shuffled. That is mostly a cost effect, not skill.</p>
 </div>
-<aside>About 30 seconds. On its own, 66% sounds like skill. The placebo says otherwise: on shuffled prices, where there is nothing to find, the past winner wins 63% of the time. It's a cost effect: a winner picked after costs is a slow rule, and fast rules lose to costs every year, real or shuffled.</aside>
+<aside>About 30 seconds. On its own, 66% sounds like skill. The placebo says otherwise: on five shuffled copies, where there is nothing to find, the past winner wins 55 to 63% of the time. It's mostly a cost effect: a winner picked after costs is a slow rule, and fast rules lose to costs every year, real or shuffled. If asked about the gap: real prices are a few points above every shuffle, but the average rank is inside the shuffles' range, and only 3 of 4 years were above the middle (p = 0.31).</aside>
 </section>
 
-<section id="twist" data-min="8" data-section="Prediction" class="dark" data-src="Logistic regression on every strategy trait · crypto at realistic costs · trained only on data from before 2023">
+<section id="twist" data-min="8" data-section="Prediction" class="dark" data-src="Logistic regression on every strategy trait · crypto at realistic costs · trained only on data from before 2023 · shuffled: range across 5 copies">
 <p class="kicker">The twist</p>
 <h2 class="narrow">The model looked skilled, until we ran it on noise</h2>
 <div class="grow">
 <div class="stats big" style="--n: 2;">
 <div class="stat in"><p class="lbl">Real prices</p><p class="num b">0.851</p><p class="cap">AUC: it ranks the strategies that survive above the ones that don't</p></div>
-<div class="stat in" style="--i: 1;"><p class="lbl">Shuffled prices</p><p class="num o">0.845</p><p class="cap">The same model, just as good, with nothing to predict</p></div>
+<div class="stat in" style="--i: 1;"><p class="lbl">Shuffled prices</p><p class="num o rng">0.69–0.89</p><p class="cap">The same model on five shuffles, with nothing to predict. One beat the real score.</p></div>
 </div>
 <p class="note in" style="--i: 2;">AUC is the chance a survivor ranks above a non-survivor; 0.5 is a coin flip. The model was finding cheap strategies, not skilled ones.</p>
 </div>
-<aside>About 30 seconds. Build it up: "I trained a model on every trait of every strategy, using only data from before 2023. It scored an AUC of 0.85. That's a result you could put in a paper." Click. "Then I ran the same model on shuffled prices, where there is nothing to predict. 0.845." It wasn't finding skill. It was finding cheap strategies: they lose less to costs in every period, real or shuffled.</aside>
+<aside>About 30 seconds. Build it up: "I trained a model on every trait of every strategy, using only data from before 2023. It scored an AUC of 0.85. That's a result you could put in a paper." Click. "Then I ran the same model on five shuffled copies, where there is nothing to predict. 0.69 to 0.89, and one shuffle beat the real score." It wasn't finding skill. It was finding cheap strategies: they lose less to costs in every period, real or shuffled. If asked: the typical shuffle scores about 0.70, so the real 0.85 is high, but inside what noise can do; the next slide is the test that decides.</aside>
 </section>
 
-<section id="model" data-min="12" data-section="Prediction" data-src="Crypto at realistic costs · trained only on data from before 2023 · paired comparison across 10 coins">
+<section id="model" data-min="12" data-section="Prediction" data-src="Crypto at realistic costs · trained only on data from before 2023 · top 10% of strategies per coin, against the plain Sharpe's top 10% · shuffled: average of 5 copies">
 <p class="kicker">Test 3 · Every model we tried</p>
-<h2 class="narrow">No model picked survivors better than noise allows</h2>
+<h2 class="narrow">No model beat the plain Sharpe more often on real prices than on noise</h2>
 <div class="ev">
 <div class="chart in">
-<p class="ct">AUC for picking out-of-sample survivors <span class="key"><span><i class="b"></i>Real prices</span><span><i></i>Shuffled prices</span></span></p>
-<div class="hbars two" style="--label: 420px;" data-max="1">
-<div class="r"><span class="l">In-sample Sharpe alone</span><span class="t"><i data-v="0.862"></i><i data-v="0.830"></i></span><span class="v">0.862<em>0.830</em></span></div>
-<div class="r"><span class="l">Cost sensitivity alone</span><span class="t"><i data-v="0.878"></i><i data-v="0.867"></i></span><span class="v">0.878<em>0.867</em></span></div>
-<div class="r"><span class="l">Logistic regression</span><span class="t"><i data-v="0.851"></i><i data-v="0.845"></i></span><span class="v">0.851<em>0.845</em></span></div>
-<div class="r"><span class="l">Boosted trees</span><span class="t"><i data-v="0.804"></i><i data-v="0.795"></i></span><span class="v">0.804<em>0.795</em></span></div>
+<p class="ct">Coins, of 10, where the model's picks beat the plain Sharpe's <span class="key"><span><i class="b"></i>Real prices</span><span><i></i>Shuffled prices</span></span></p>
+<div class="hbars two" style="--label: 420px;" data-max="10">
+<div class="r"><span class="l">Cost sensitivity alone</span><span class="t"><i data-v="7"></i><i data-v="8.2"></i></span><span class="v">7<em>8.2</em></span></div>
+<div class="r"><span class="l">Logistic regression</span><span class="t"><i data-v="8"></i><i data-v="8.4"></i></span><span class="v">8<em>8.4</em></span></div>
+<div class="r"><span class="l">Boosted trees</span><span class="t"><i data-v="2"></i><i data-v="7.6"></i></span><span class="v">2<em>7.6</em></span></div>
 </div>
 </div>
-<div class="callout in" style="--i: 1;"><p class="num sm">8 of 10</p><p class="cap">coins where logistic regression beat the plain Sharpe. On shuffled prices: 7 of 10.</p></div>
+<div class="callout in" style="--i: 1;"><p class="num sm">8 of 10</p><p class="cap">coins where logistic regression beat the plain Sharpe. On each of five shuffles: 7 to 9.</p></div>
 </div>
-<aside>About 35 seconds. Every rung of the ladder tells the same story. Logistic regression came closest to beating the plain Sharpe, better on 8 of 10 coins, but did nearly as well on shuffled prices, 7 of 10. Boosted trees overfit: with free trading they fit 0.96 and tested 0.56.</aside>
+<aside>About 35 seconds. This is the test that decides: does the model pick better strategies than simply taking the best in-sample Sharpe? Every rung tells the same story. Logistic regression came closest, better on 8 of 10 coins, but on shuffled prices it did as well or better, 7 to 9 of 10 in every copy. No rung beat the plain Sharpe more often on real prices than on noise. Boosted trees overfit: with free trading they fit 0.96 and tested 0.56.</aside>
 </section>
 
 <!-- ===================== WHAT HELD UP ===================== -->
@@ -444,11 +443,11 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <ol class="qs">
 <li class="in"><span class="n">01</span><span class="q">What fee erases the edge?</span><span class="e"><b>1.22 → 0.53</b>the best family's Sharpe after costs</span></li>
 <li class="in" style="--i: 1;"><span class="n">02</span><span class="q">How many settings were tried?</span><span class="e"><b>158 → 0</b>after counting all 182 settings per coin</span></li>
-<li class="in" style="--i: 2;"><span class="n">03</span><span class="q">Does it beat shuffled prices?</span><span class="e"><b>66% vs 63%</b>past winners, real against shuffled</span></li>
+<li class="in" style="--i: 2;"><span class="n">03</span><span class="q">Does it beat shuffled prices?</span><span class="e"><b>8 vs 7–9</b>coins where the model beat the plain Sharpe, real against shuffled</span></li>
 <li class="in" style="--i: 3;"><span class="n">04</span><span class="q">Does it beat simply holding?</span><span class="e"><b>0 of 10</b>coins, on data it hadn't seen</span></li>
 </ol>
 </div>
-<aside>About 25 seconds. This is what the audience takes home, one question per test, each with the number from this talk: the best crypto family fell from 1.22 to 0.53 after costs; 158 strategies were significant after costs and none passed the luck test; last year's winner beat the median 66% of the time on real prices and 63% on shuffled ones; each coin's best backtest beat holding on 0 of 10 coins.</aside>
+<aside>About 25 seconds. This is what the audience takes home, one question per test, each with the number from this talk: the best crypto family fell from 1.22 to 0.53 after costs; 158 strategies were significant after costs and none passed the luck test; the best model beat the plain Sharpe on 8 of 10 coins on real prices and on 7 to 9 in every shuffled copy; each coin's best backtest beat holding on 0 of 10 coins.</aside>
 </section>
 
 <section id="demo" data-min="8" data-section="Closing" data-src="Same formulas as the Backtest Reality Check on the project website · runs in this browser; nothing is sent anywhere">

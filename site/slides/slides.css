@@ -130,6 +130,10 @@ section.dark b { color: var(--d-text); }
 .stat .num small { font-size: 0.45em; letter-spacing: -1px; }
 .stat .cap { font-size: 26px; line-height: 1.4; color: var(--body); text-wrap: pretty; }
 .stats.big .num { font-size: 150px; letter-spacing: -6px; }
+/* A range ("55–63%") stays on one line, a size down so it fits the same card. */
+.stat .num.rng { font-size: 96px; letter-spacing: -3px; white-space: nowrap; }
+.stats.big .num.rng { font-size: 136px; letter-spacing: -5px; }
+.stat .num.rng.sm { font-size: 72px; letter-spacing: -2px; }
 .stats.big .stat { padding: 48px 50px 52px; }
 .stats.big .stat::before { left: 50px; }
 .num.o { color: var(--amber-ink) !important; }
