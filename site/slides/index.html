@@ -22,7 +22,7 @@
 <p class="lead">How many trading strategies that look profitable survive real costs, luck and new data?</p>
 <div class="spacer"></div>
 <p class="note">Linden Wang · github.com/LindenWang1/Too-Good-To-Be-True</p>
-<aside>About 20 seconds. Press L (or use the menu at the bottom) to switch between the 5, 8 and 12-minute versions. Short-talk guide: for 5 minutes keep cover, hook, costs, funnel, rejected, signal and takeaways. For about 8 minutes add setup, validation and limits. The full main deck is about 12 minutes. Backup slides at the end are for questions only.</aside>
+<aside>About 20 seconds. Press L (or use the menu at the bottom) to switch between the 5, 8 and 12-minute versions. Short-talk guide: for 5 minutes keep cover, hook, costs, funnel, rejected, signal and takeaways. For about 8 minutes add setup, the best-backtest slide and limits. The full main deck is about 12 minutes. Backup slides at the end are for questions only.</aside>
 </section>
 
 <section id="hook" data-min="5" class="statement">
@@ -107,6 +107,22 @@
 <aside>About 60 seconds. Trying 182 settings per coin guarantees some lucky winners. The Deflated Sharpe test raises the bar by how many tries were made and how different they were. Real data looks better than shuffled prices before the test, 158 against 19, but nothing clears it.</aside>
 </section>
 
+<section id="naive" data-min="8">
+<div class="head">
+<p class="eyebrow">2 · LUCK</p>
+<h2>What if you just pick the best backtest?</h2>
+</div>
+<div class="split square">
+<figure class="fig"><img src="img/crypto_long_only_shrinkage.png" alt="Out-of-sample against in-sample Sharpe for 1,820 crypto strategies at realistic costs: the fitted line has slope 0.57, flatter than the dashed line where results would hold up in full"></figure>
+<div class="side">
+<div class="kpi in" style="--i:0;"><p class="num hot">1.03 → 0.07</p><p class="cap">Each coin's best backtest at realistic costs: in-sample → out of sample (median of 10 coins)</p></div>
+<div class="kpi in" style="--i:1;"><p class="num">0 of 10</p><p class="cap">Beat <span class="nw">buy-and-hold</span> out of sample</p></div>
+<p class="note">Each dot is one strategy on one coin. On the dashed line a backtest would hold up in full; the fitted line has slope 0.57.</p>
+</div>
+</div>
+<aside>About 45 seconds. This is the title of the talk. Ignore the luck test and just take each coin's best in-sample strategy: its median Sharpe falls from 1.03 to 0.07 on 2023–2025 data, and none of the 10 beats holding. Across all 1,820 strategies, each extra point of in-sample Sharpe brings back about 0.57 out of sample. With free trading the winners hold up better (1.77 → 0.90, 5 of 10 beat holding); that is the trend signal at the end.</aside>
+</section>
+
 <section id="rejected" data-min="5" class="alt">
 <div class="head">
 <p class="eyebrow">2 · LUCK</p>
@@ -125,7 +141,7 @@
 <aside>About 45 seconds. Out of sample: crypto 2023–2025, ETFs 2018–2025, never used to pick anything. Crypto here is long-only, the realistic setting for Binance spot. The 0 of 158 holds at the $1M setting; at about $250k, 5 of 328 did (see limits).</aside>
 </section>
 
-<section id="validation" data-min="8">
+<section id="validation" data-min="12">
 <div class="head">
 <p class="eyebrow">2 · LUCK</p>
 <h2>Re-testing year by year: no skill beyond luck</h2>
@@ -138,7 +154,7 @@
 <p class="note">Crypto long-only at realistic costs. Each year, the winner is picked on all earlier years.</p>
 </div>
 </div>
-<aside>About 60 seconds. If picking the past winner showed skill, it would beat the typical strategy more often on real prices than on shuffled ones. It doesn't: 66% against 63%. A portfolio of every coin's winner reached a Sharpe of 0.24, while holding the same coins reached 0.98. Cuttable for 5 minutes.</aside>
+<aside>About 60 seconds. If picking the past winner showed skill, it would beat the typical strategy more often on real prices than on shuffled ones. It doesn't: 66% against 63%. A portfolio of every coin's winner reached a Sharpe of 0.24, while holding the same coins reached 0.98. Cuttable.</aside>
 </section>
 
 <section id="faber" data-min="12" class="alt">

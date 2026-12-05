@@ -55,6 +55,8 @@ section.statement .note { color: var(--navy); }
 /* Hide a chart's own title (it repeats the slide heading) without editing the copied PNG:
    set --ar to the image's width / (height - title band). */
 .fig.crop-title img { aspect-ratio: var(--ar); object-fit: cover; object-position: bottom; }
+/* a near-square chart: a narrower column keeps it inside the slide's height */
+.split.square { grid-template-columns: 800px 1fr; }
 .fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
 .side { display: flex; flex-direction: column; gap: 36px; }
 .kpi { display: flex; flex-direction: column; gap: 8px; }
