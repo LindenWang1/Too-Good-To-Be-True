@@ -122,7 +122,7 @@ make baseline     # luck baseline for the sensitivity: k = 0.25 with placebo (de
 | Impact sensitivity (k = 0.25 and 1.0) | Done (`results-final`); luck baseline added after |
 | Backtest Reality Check (website demo) | Done; in `site/` |
 | Results explorer (website) | Done; `site/results.html` |
-| Final talk slides (website) | Done; `site/slides/` |
+| Final talk slides (website) | In progress; `site/slides/` |
 | Engine v2 (running sums, multithreading), neural-network rung | Cut for time |
 
 Benchmark (5,000 bars, all costs on, my laptop): Python 118.6 ms vs. C++ 1.04 ms per backtest (114×);
