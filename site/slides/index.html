@@ -221,6 +221,31 @@
 <aside>About 45 seconds. Say these plainly; they are the honest edges of the result. The last card was a criterion set before the run, and it tripped at the smallest account size. The simplest way to choose, each coin's in-sample winner, picked none of those 5.</aside>
 </section>
 
+<section id="demo" data-min="8">
+<div class="head">
+<p class="eyebrow">TRY IT · LIVE</p>
+<h2>Is your backtest too good to be true?</h2>
+</div>
+<div class="demo">
+<form class="inputs" id="demoForm" autocomplete="off">
+<label>Annualized Sharpe ratio<input name="sharpeAnn" type="number" step="0.1" value="1.8"></label>
+<label>Years of data<input name="years" type="number" step="0.5" min="0.5" value="3"></label>
+<label>Variants tried<input name="nTrials" type="number" min="1" value="200"></label>
+<label>Bar size<select name="periodsPerYear"><option value="252">Daily (252 a year)</option><option value="8760">Hourly crypto (8,760 a year)</option></select></label>
+<label>Annualized volatility<input name="annVol" type="number" step="0.01" min="0" value="0.20"></label>
+<label>Turnover per year<input name="annTurnover" type="number" step="1" min="0" value="12"></label>
+</form>
+<div class="outputs">
+<div class="out"><p class="num" id="dPsr">–</p><p class="cap">Chance the edge is real, judged alone (PSR)</p></div>
+<div class="out hot"><p class="num" id="dDsr">–</p><p class="cap">Same chance, counting every variant tried (Deflated Sharpe)</p></div>
+<div class="out"><p class="num" id="dLuck">–</p><p class="cap">Best Sharpe expected from luck alone</p></div>
+<div class="out"><p class="num" id="dFee">–</p><p class="cap">Fee per trade, in bps, that wipes out the edge</p></div>
+<p class="verdict" id="dVerdict"></p>
+</div>
+</div>
+<aside>About 45 seconds. Live: ask the room for a Sharpe and how many variants they tried, or keep the defaults (1.8 over 3 years, 200 variants). Raise the variants and watch the Deflated Sharpe fall while the Sharpe stays the same. Same formulas as the calculator on the project website; nothing leaves the browser.</aside>
+</section>
+
 <section id="takeaways" data-min="5" class="statement">
 <p class="eyebrow">TAKEAWAYS</p>
 <h2>Before trusting a backtest, ask three questions</h2>
@@ -306,9 +331,11 @@
   <p><b>Keys</b></p>
   <p><kbd>&rarr;</kbd> <kbd>Space</kbd> next &nbsp; <kbd>&larr;</kbd> previous &nbsp; <kbd>Home</kbd> <kbd>End</kbd></p>
   <p><kbd>N</kbd> speaker notes with timings &nbsp; <kbd>F</kbd> full screen</p>
+  <p>Keys pause while you type in the live demo.</p>
   <p><kbd>L</kbd> cycle talk length (5, 8, 12 min) &nbsp; <kbd>B</kbd> backup slides on or off</p>
   <p>Links: <code>?length=8</code>, <code>?notes=1</code>, <code>#funnel</code>. Print to PDF for a handout of the chosen length.</p>
 </div></div>
+<script src="../reality_check.js"></script>
 <script src="slides.js"></script>
 </body>
 </html>

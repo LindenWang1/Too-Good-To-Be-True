@@ -72,7 +72,7 @@
   }
 
   document.addEventListener("keydown", e => {
-    if (e.target.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (["SELECT", "INPUT"].includes(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); show(idx + 1); }
     else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); show(idx - 1); }
@@ -93,7 +93,7 @@
 
   // Click the right or left third of the slide to move; swipe on touch screens.
   document.getElementById("viewport").addEventListener("click", e => {
-    if (e.target.closest("a")) return;
+    if (e.target.closest("a, .demo")) return;
     show(e.clientX > window.innerWidth / 3 ? idx + 1 : idx - 1);
   });
   let x0 = null;
@@ -117,6 +117,28 @@
   addEventListener("mousemove", poke);
   addEventListener("resize", fit);
   document.addEventListener("fullscreenchange", fit);
+
+  // Live demo: the website calculator's formulas (../reality_check.js) on slide-sized inputs.
+  const demo = document.getElementById("demoForm");
+  if (demo && typeof realityCheck === "function") {
+    const out = id => document.getElementById(id);
+    const pct = x => isNaN(x) ? "–" : (100 * x).toFixed(x > 0.995 || x < 0.005 ? 1 : 0) + "%";
+    const update = () => {
+      const v = Object.fromEntries([...new FormData(demo)].map(([k, x]) => [k, parseFloat(x)]));
+      if (!(v.years > 0 && v.nTrials >= 1 && isFinite(v.sharpeAnn))) return;
+      const r = realityCheck(v);
+      out("dPsr").textContent = pct(r.psr);
+      out("dDsr").textContent = pct(r.dsr);
+      out("dLuck").textContent = r.luckSharpeAnn.toFixed(2);
+      out("dFee").textContent = r.breakEvenFeeBps == null ? "–" : r.breakEvenFeeBps.toFixed(r.breakEvenFeeBps >= 100 ? 0 : 1);
+      out("dVerdict").textContent =
+        r.dsr >= 0.95 ? "Survives the luck test: even counting every variant, this Sharpe is unlikely to be chance."
+        : r.psr >= 0.95 ? `Looks significant alone, but ${v.nTrials} variants could produce a Sharpe of about ${r.luckSharpeAnn.toFixed(2)} by luck. Unproven.`
+        : "Not distinguishable from noise, even before counting the variants tried.";
+    };
+    demo.addEventListener("input", update);
+    update();
+  }
 
   if (params.get("notes") === "1") body.classList.add("notes-open");
   build();
