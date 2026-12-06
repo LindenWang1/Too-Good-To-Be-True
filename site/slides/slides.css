@@ -240,17 +240,13 @@ section.active .tiles i { opacity: 1; transform: none; }
 .three { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-7); font: 800 var(--t-4xl)/1 var(--display); color: var(--d-text); }
 .three li { text-shadow: var(--glow-text); }
 
-/* ---------- stat callout: one dominant number and what it means ---------- */
+/* ---------- stat: one dominant number under a thin rule, and what it means ---------- */
 .ev { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr var(--side-w); gap: var(--s-7); align-items: center; }
 .ev.even { grid-template-columns: 1fr 1fr; }
-.callout { background: var(--navy); border-radius: var(--r-2); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); box-shadow: var(--sh-2); }
-.callout .num { color: var(--d-text); }
+.callout { border-top: 3px solid var(--ink); padding-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
 .callout .num.sm { font-size: var(--t-3xl); white-space: nowrap; }
-.callout .num.o { color: var(--amber); text-shadow: var(--glow-text); }
-.callout .num.b { color: var(--blue-soft); }
-.callout .cap { color: var(--d-body); }
-.callout .cap b { color: var(--d-text); }
-section.dark .callout { background: var(--navy-2); box-shadow: none; }
+.callout .cap { font-size: var(--t-md); }
+section.dark .callout { border-top-color: var(--d-muted); }
 
 /* ---------- charts ---------- */
 .chart { display: flex; flex-direction: column; gap: var(--s-4); }
@@ -412,6 +408,17 @@ section.active .lane.shuf::before { animation-delay: 900ms; }
 section.active .gate { animation: lit 1100ms var(--ease) calc(500ms + (var(--g) - 1.5) * 760ms) both; }
 .gate { grid-row: 1 / 3; grid-column: var(--g); background: var(--navy-3); border-radius: var(--r-2); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); box-shadow: var(--sh-dark); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-7); align-items: center; }
+/* the room's guess: typed on the method slide, repeated back at the luck test */
+.guess { display: grid; grid-template-columns: 1fr auto; gap: var(--s-4); align-items: center; }
+.guess label { font: 700 var(--t-lg)/var(--lh-snug) var(--display); color: var(--ink); }
+section.dark .guess label { color: var(--d-text); }
+.guess input { width: 200px; font: 600 var(--t-xl)/1.2 var(--mono); color: var(--d-text); background: transparent; appearance: textfield; -moz-appearance: textfield;
+  border: 2px solid var(--d-muted); border-radius: var(--r-1); padding: 6px 18px; transition: border-color var(--d-1), box-shadow var(--d-1), background-color var(--d-1); }
+.guess input::-webkit-inner-spin-button, .guess input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.guess input::placeholder { color: var(--d-muted); font: 400 var(--t-md) var(--sans); }
+.guess input:hover { border-color: var(--d-body); }
+.guess input:focus { outline: none; border-color: var(--blue-soft); box-shadow: var(--ring); }
+.guess input.filled { background-color: var(--navy-3); border-color: var(--blue-soft); }
 
 /* ---------- glossary ---------- */
 .terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
@@ -455,6 +462,11 @@ table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size
 .exhibit { flex: 1; min-height: 0; display: grid; grid-template-columns: 860px 1fr; gap: var(--s-5); align-items: center; }
 .plate { background: var(--plate); border-radius: var(--r-2); padding: var(--s-2); box-shadow: var(--sh-1); overflow: hidden; }
 .plate img { display: block; width: 100%; height: auto; }
+/* the person behind a result: a plain portrait and one line on who they are */
+.stack { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.person { margin: 0; display: grid; grid-template-columns: 136px 1fr; gap: var(--s-3); align-items: center; }
+.person img { display: block; width: 136px; height: 136px; object-fit: cover; border-radius: var(--r-2); background: var(--card); }
+.person figcaption { font-size: var(--t-sm); line-height: var(--lh-body); color: var(--body); text-wrap: pretty; }
 
 /* ---------- the callback: 8x then, 0 of 10 now ---------- */
 .then-now { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--s-7); align-items: end; }
@@ -710,5 +722,9 @@ body.reflow .tbl td.m { font-size: var(--t-sm); }
 body.reflow .linechart { overflow-x: auto; }
 body.reflow .linechart svg { min-width: 860px; }
 body.reflow .demo input { font-size: var(--t-md); padding: 8px 10px; }
+body.reflow .guess { grid-template-columns: 1fr; gap: var(--s-2); }
+body.reflow .guess input { width: 100%; font-size: var(--t-lg); }
+body.reflow .person { grid-template-columns: 88px 1fr; gap: var(--s-2); }
+body.reflow .person img { width: 88px; height: 88px; }
 body.reflow .demo select { padding: 9px 8px; }
 body.reflow .demo .verdict svg { width: 28px; height: 28px; }

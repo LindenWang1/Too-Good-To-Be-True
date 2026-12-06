@@ -287,7 +287,7 @@
       if (s && deck.includes(s)) { overview(false); show(deck.indexOf(s)); }
       return;
     }
-    if (body.classList.contains("reflow") || e.target.closest("a, .demo")) return;
+    if (body.classList.contains("reflow") || e.target.closest("a, .demo, .guess")) return;
     show(e.clientX > window.innerWidth / 3 ? idx + 1 : idx - 1);
   });
   let t0 = null;
@@ -344,6 +344,24 @@
     };
     demo.addEventListener("input", update);
     update();
+  }
+
+  // The room's guess: typed on the method slide and repeated back on the luck test slide. It lives in this tab only.
+  const guess = document.getElementById("guess"), echo = document.getElementById("guessEcho");
+  if (guess && echo) {
+    const store = v => { try { v === "" ? sessionStorage.removeItem("guess") : sessionStorage.setItem("guess", v); } catch (_) {} };
+    const sync = () => {
+      const n = parseInt(guess.value, 10);
+      const ok = Number.isFinite(n) && n >= 0 && n <= 986;
+      guess.classList.toggle("filled", ok);
+      echo.textContent = ok ? `You guessed ${n.toLocaleString("en-US")}. The answer is 0.` : "What did you guess?";
+      store(ok ? String(n) : "");
+    };
+    try { guess.value = sessionStorage.getItem("guess") ?? ""; } catch (_) {}
+    guess.addEventListener("input", sync);
+    // Enter or Escape hands the keys back to the slides.
+    guess.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); guess.blur(); } });
+    sync();
   }
 
   if (params.get("notes") === "1") notes(true);

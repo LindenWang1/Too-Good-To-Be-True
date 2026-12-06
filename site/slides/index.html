@@ -57,7 +57,7 @@
 </section>
 
 <section id="catch" data-min="5" data-section="Opening" class="dark" data-src="Crypto long-only, hourly, 2019–2022, with free trading. Significant means P(true Sharpe &gt; 0) above 95%. The shuffled count is the mean of 5 copies.">
-<h2>A backtest like that was easy to find: 986 of the 1,820 we tried looked significant</h2>
+<h2>A backtest like that was easy to find: 986 of the 1,820 I tried looked significant</h2>
 <div class="ev">
 <div class="chart in">
 <p class="ct">Strategies that looked significant with free trading, of 1,820 tried <span>(182 settings of 5 rule families on 10 coins)</span></p>
@@ -69,19 +69,6 @@
 <div class="callout glow in" style="--i: 1;"><p class="num o">715</p><p class="cap">looked significant on shuffled prices too, where there is nothing to find</p></div>
 </div>
 <aside>About 20 seconds. "I didn't find one good backtest. I tried 1,820 and more than half looked significant." Then the punch: "And when I shuffled the prices, so there was no real pattern left to find, 715 still looked significant." That is why a good-looking backtest proves so little. (1,820 is 182 settings of 5 rule families on 10 coins, long-only, 2019–2022. Significant means a probability above 95% that the true Sharpe ratio is above zero. The shuffled count is the average of 5 shuffled copies.)</aside>
-</section>
-
-<section id="one-line" data-min="5" data-section="Opening" class="dark warm" data-src="1,820 crypto and 3,640 ETF strategy–asset pairs, 316,680 backtests in all. Source: notes/results.md at tag results-final.">
-<h2>A backtest's edge mostly comes from what it leaves out</h2>
-<div class="grow">
-<ol class="three">
-<li class="in">Costs</li>
-<li class="in" style="--i: 1;">Luck</li>
-<li class="in" style="--i: 2;">Hindsight</li>
-</ol>
-<p class="lede in" style="--i: 3;">So we gave every strategy the three tests a real trader faces, and ran each test again on shuffled prices, a placebo where there is nothing to find.</p>
-</div>
-<aside>About 15 seconds. This is the thesis; say it plainly and let it sit. "Costs, luck and hindsight. Those are the three things a backtest leaves out, and those are the three tests." The placebo is the idea that makes every result in the talk believable: anything that also shows up on shuffled prices is not skill.</aside>
 </section>
 
 <section id="stakes" data-min="5" data-section="Opening" data-src="Harvey, Liu and Zhu, “… and the Cross-Section of Expected Returns,” Review of Financial Studies, 2016.">
@@ -102,6 +89,19 @@
 <aside>About 20 seconds. Make it about the audience: "Anyone selling you a strategy shows you a backtest: trading bots, courses, funds, even published papers." Then the quote. Harvey, Liu and Zhu looked at hundreds of published return factors and argued that, once you count how many were tried, a new result should clear a t-ratio of about 3, not 2, and that most claimed findings are likely false. "So the skill isn't finding a good backtest. It's knowing which ones to throw away."</aside>
 </section>
 
+<section id="one-line" data-min="5" data-section="Opening" class="dark warm" data-src="1,820 crypto and 3,640 ETF strategy–asset pairs, 316,680 backtests in all. Source: notes/results.md at tag results-final.">
+<h2>A backtest's edge mostly comes from what it leaves out</h2>
+<div class="grow">
+<ol class="three">
+<li class="in">Costs</li>
+<li class="in" style="--i: 1;">Luck</li>
+<li class="in" style="--i: 2;">Hindsight</li>
+</ol>
+<p class="lede in" style="--i: 3;">So I gave every strategy the three tests a real trader faces, and ran each test again on shuffled prices, a placebo where there is nothing to find.</p>
+</div>
+<aside>About 15 seconds. This is the thesis; say it plainly and let it sit. "Costs, luck and hindsight. Those are the three things a backtest leaves out, and those are the three tests." The placebo is the idea that makes every result in the talk believable: anything that also shows up on shuffled prices is not skill.</aside>
+</section>
+
 <section id="method" data-min="5" data-section="Opening" class="dark" data-src="Crypto: 10 coins from Binance, hourly. ETFs: 20 US funds, daily. Test data stayed sealed until the analysis plan was set.">
 <h2>Every strategy and its placebo faced three tests in order</h2>
 <div class="lanes in">
@@ -113,9 +113,9 @@
 </div>
 <div class="pair">
 <p class="note in" style="--i: 1;">Every test also ran on a second market: 20 US ETFs, daily, 2005–2025, where trading costs are tiny.</p>
-<p class="ask sm in" style="--i: 2;">Of the 986, how many pass all three tests? Hold onto your number.</p>
+<div class="guess in" style="--i: 2;"><label for="guess">How many of the 986 pass all three? Type the room's guess.</label><input id="guess" type="number" inputmode="numeric" min="0" max="986" step="1" placeholder="0 to 986" autocomplete="off"></div>
 </div>
-<aside>About 25 seconds. These are the three acts of the talk, in the order a real trader meets them. Costs: real fee schedules, a bid-ask spread, square-root market impact and one bar of delay. Luck: the Deflated Sharpe test, which raises the bar for every setting tried. In advance: the test data, crypto 2023–2025 and ETFs 2018–2025, stayed sealed until the analysis plan was committed. The placebo cuts each price series into 24-hour (crypto) or 5-day (ETF) blocks and shuffles them, so whatever a strategy "finds" there is luck. Then ask the room to guess a number and hold onto it; you pay this off at the luck test.</aside>
+<aside>About 25 seconds. These are the three acts of the talk, in the order a real trader meets them. Costs: real fee schedules, a bid-ask spread, square-root market impact and one bar of delay. Luck: the Deflated Sharpe test, which raises the bar for every setting tried. In advance: the test data, crypto 2023–2025 and ETFs 2018–2025, stayed sealed until the analysis plan was committed. The placebo cuts each price series into 24-hour (crypto) or 5-day (ETF) blocks and shuffles them, so whatever a strategy "finds" there is luck. Then ask the room for a number and type the first one you hear into the box; the luck test slide answers it by name.</aside>
 </section>
 
 <section id="terms" data-min="8" data-section="Opening" data-src="Definitions as used in notes/results.md. Sharpe ratios are annualized. The luck test is the Deflated Sharpe Ratio.">
@@ -128,7 +128,7 @@
 <div class="term in" style="--i: 4;"><dt>Shuffled prices</dt><dd class="u">the placebo</dd><dd class="d">Real prices cut into blocks and reordered: same ups and downs, no real pattern left to find.</dd></div>
 <div class="term in" style="--i: 5;"><dt>Out of sample</dt><dd class="u">sealed data</dd><dd class="d">Years the strategy was not chosen on: crypto 2023–2025, ETFs 2018–2025, opened only once.</dd></div>
 </dl>
-<aside>About 20 seconds. Don't read the cards; name the two that matter most. "A Sharpe ratio is return per unit of risk, and above 1 is good. Shuffled prices are our placebo: the same market with the patterns scrambled, so anything a strategy finds there is luck." Leave the slide up a beat so people can read the rest.</aside>
+<aside>About 20 seconds. Don't read the cards; name the two that matter most. "A Sharpe ratio is return per unit of risk, and above 1 is good. Shuffled prices are my placebo: the same market with the patterns scrambled, so anything a strategy finds there is luck." Leave the slide up a beat so people can read the rest.</aside>
 </section>
 
 <section id="engines" data-min="12" data-section="Opening" data-src="Measured on a laptop with 5,000 bars and all costs on. The C++ engine is tested against the Python one trade for trade.">
@@ -161,7 +161,7 @@
 </section>
 
 <section id="cost-bars" data-min="5" data-section="Costs" data-src="Crypto long-only, hourly, in-sample 2019–2022. Each bar adds one cost to free trading, on a $1M account.">
-<h2 class="narrow">The hidden cost isn't the fee: moving the price costs twice as much</h2>
+<h2 class="narrow">The hidden cost isn't the fee: moving the price yourself costs twice as much</h2>
 <div class="ev">
 <div class="chart in">
 <p class="ct">Average Sharpe ratio lost when each cost is added <span>(Sharpe: yearly return per unit of risk)</span></p>
@@ -234,9 +234,9 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="r"><span class="l">Passes the luck test</span><span class="t"><i data-v="0"></i><i data-v="0"></i></span><span class="v">0<em>0</em></span></div>
 </div>
 </div>
-<div class="callout in" style="--i: 1;"><p class="num o">0</p><p class="cap"><b>What did you guess?</b> The luck test asks whether a Sharpe beats the best that luck would produce, given every setting tried. Long-short and ETFs also end at 0.</p></div>
+<div class="callout in" style="--i: 1;"><p class="num o">0</p><p class="cap"><b id="guessEcho">What did you guess?</b> The luck test asks whether a Sharpe beats the best that luck would produce, given every setting tried. Long-short and ETFs also end at 0.</p></div>
 </div>
-<aside>About 30 seconds. Pay off the guess: "What did you guess? The answer is zero." The Deflated Sharpe test asks whether a Sharpe beats the best you'd expect from luck, given how many settings were tried. Notice the gray bars: real prices do look better than shuffled ones before this test, 158 against 19, so something is there. But nothing clears the bar at realistic costs. The long-short run and the ETFs also end at zero.</aside>
+<aside>About 30 seconds. Pay off the guess: the slide repeats the room's number. "You guessed this. The answer is zero." The Deflated Sharpe test asks whether a Sharpe beats the best you'd expect from luck, given how many settings were tried. Notice the gray bars: real prices do look better than shuffled ones before this test, 158 against 19, so something is there. But nothing clears the bar at realistic costs. The long-short run and the ETFs also end at zero.</aside>
 </section>
 
 <section id="etfs" data-min="12" data-section="Luck" data-src="20 US ETFs, daily. In-sample 2005–2017, out of sample 2018–2025. Zero commission and one-cent spreads.">
@@ -303,7 +303,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 </div>
 <div class="waffle" data-n="1820" data-on="0" data-was="158" role="img" aria-label="1,820 dots: none lit, 158 in amber"></div>
 </div>
-<aside>About 10 seconds. "Nothing passed. But maybe picking once was the mistake. Two smarter ways to choose: re-pick the winner every year, or train a model on everything we know about each strategy."</aside>
+<aside>About 10 seconds. "Nothing passed. But maybe picking once was the mistake. Two smarter ways to choose: re-pick the winner every year, or train a model on everything I know about each strategy."</aside>
 </section>
 
 <section id="predict-sum" data-min="5" data-max="5" data-section="Prediction" data-src="Crypto at realistic costs. Winners re-picked yearly over 2022–2025; the model trained on data from before 2023. An AUC of 0.5 is a coin flip. Noise is the range across 5 shuffled copies.">
@@ -342,7 +342,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 </section>
 
 <section id="twist" data-min="8" data-section="Prediction" class="dark" data-src="Logistic regression on every strategy trait, crypto at realistic costs, trained only on data from before 2023. Shuffled: the range across 5 copies.">
-<h2 class="narrow">The model looked skilled until we ran it on noise</h2>
+<h2 class="narrow">The model looked skilled until I ran it on noise</h2>
 <div class="grow">
 <div class="scale big in">
 <p class="ct">AUC: the chance it ranks a strategy that survives above one that doesn't</p>
@@ -390,10 +390,12 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <aside>About 25 seconds. Don't end on "nothing works"; this is the nuance that makes the result credible. The signal exists: with free trading, a portfolio of each coin's trend winner made a Sharpe of 1.47 on data it had never seen, clearly above zero. But its edge over holding can't be told apart from noise, and at realistic costs it falls to 0.24, well below holding. Real, but small, and only for someone who trades almost for free.</aside>
 </section>
 
-<section id="faber" data-min="12" data-section="What held up" data-src="SPY month-end closes with ETF trading costs; cash earns 0%. The pass criteria were committed before any code ran. Chart: figures/case_study_faber_SPY.png, log scale.">
+<section id="faber" data-min="12" data-section="What held up" data-src="SPY month-end closes with ETF trading costs; cash earns 0%. The pass criteria were committed before any code ran. Chart: figures/case_study_faber_SPY.png, log scale. Photo of Mebane Faber supplied by the speaker.">
 <h2 class="narrow">Faber's 10-month rule passed after publication by dodging one crash</h2>
 <div class="exhibit">
-<table class="tbl in">
+<div class="stack">
+<figure class="person in"><img src="img/faber.webp" width="295" height="295" alt="Portrait of Mebane Faber"><figcaption><b>Mebane Faber</b> published the 10-month rule in 2006. Every year since is data the rule was never fitted on.</figcaption></figure>
+<table class="tbl in" style="--i: 1;">
 <tr><th>Measure</th><th>10-month rule</th><th>Buy and hold</th></tr>
 <tr><td>Worst loss, 2008–2025</td><td class="m up">23.1%</td><td class="m">48.2%</td></tr>
 <tr><td>Worst loss from 2010 on</td><td class="m">23.1%</td><td class="m">23.9%</td></tr>
@@ -401,9 +403,10 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <tr><td>Sharpe, 2008–2025</td><td class="m up">0.76</td><td class="m">0.75</td></tr>
 <tr><td>Sharpe from 2010, after the crash</td><td class="m dn">0.72</td><td class="m">0.99</td></tr>
 </table>
-<figure class="plate in" style="--i: 1;"><img src="img/faber-spy.png" alt="Growth of $1 in SPY from 2008 to 2025: buy and hold falls by half in 2008–09 while the 10-month rule sits in cash, then holding ends well above both versions of the rule"></figure>
 </div>
-<aside>About 35 seconds. A check from outside the grid. Mebane Faber published this rule in 2006: hold an asset only while its price is above its 10-month average. Every year since is data he could not have fitted, and the pass criteria were committed before any code ran. It passes all three, but the pass comes from sidestepping 2008–09: from 2010 on its worst loss, 23.1%, is no better than holding's 23.9%. It works like insurance, and it costs return. Blue marks where the rule wins, amber where it loses. The chart shows the dodge: the flat line in 2008–09 is the rule sitting in cash.</aside>
+<figure class="plate in" style="--i: 2;"><img src="img/faber-spy.png" alt="Growth of $1 in SPY from 2008 to 2025: buy and hold falls by half in 2008–09 while the 10-month rule sits in cash, then holding ends well above both versions of the rule"></figure>
+</div>
+<aside>About 35 seconds. A check from outside the grid. Mebane Faber published this rule in 2006: hold an asset only while its price is above its 10-month average. Every year since is data the rule was never fitted on, and the pass criteria were committed before any code ran. It passes all three, but the pass comes from sidestepping 2008–09: from 2010 on its worst loss, 23.1%, is no better than holding's 23.9%. It works like insurance, and it costs return. Blue marks where the rule wins, amber where it loses. The chart shows the dodge: the flat line in 2008–09 is the rule sitting in cash.</aside>
 </section>
 
 <section id="account" data-min="12" data-section="What held up" data-src="Crypto long-only at realistic costs, in-sample. Sizes come from halving and doubling the impact coefficient. Holding scored 1.04.">
@@ -444,7 +447,7 @@ data-mark="10" data-mark-label="Binance fee, 10 bps" data-callouts='[{"s":2,"k":
 <div class="panel in" style="--i: 3;"><p class="t">Five shuffles</p><p class="d">The placebo averages are rough: 0.8 means 4 passes in 5 copies.</p></div>
 </div>
 </div>
-<aside>About 25 seconds. Say these plainly, as plainly as the results; naming your own limits is what makes the rest believable. Survivor coins work in holding's favour, so "nothing beat holding" partly reflects holding coins we know survived.</aside>
+<aside>About 25 seconds. Say these plainly, as plainly as the results; naming your own limits is what makes the rest believable. Survivor coins work in holding's favour, so "nothing beat holding" partly reflects holding coins I know survived.</aside>
 </section>
 
 <section id="questions" data-min="5" data-section="Closing" data-src="One question per test, each with the number from this talk that answers it.">
