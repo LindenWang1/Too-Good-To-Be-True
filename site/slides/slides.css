@@ -142,6 +142,11 @@ section.dark.warm {
 /* film grain over the navy slides: texture under the text, at low strength */
 section.dark::after { content: ""; position: absolute; inset: 0; background-image: var(--grain); opacity: .16; mix-blend-mode: soft-light; pointer-events: none; }
 section > * { position: relative; z-index: 1; }
+/* a photo behind a navy slide: grey, tinted by the navy under it, and faded out before the chart or the text it would crowd */
+section > .backdrop { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center);
+  filter: grayscale(1) contrast(1.1); mix-blend-mode: luminosity; opacity: .34; pointer-events: none;
+  -webkit-mask-image: var(--fade); mask-image: var(--fade); --fade: linear-gradient(90deg, black 0%, black 28%, transparent 58%); }
+#close > .backdrop { opacity: .26; --fade: linear-gradient(270deg, black 0%, black 22%, transparent 64%); }
 
 /* everything below the title, gathered by slides.js and centred in the space that is left */
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--s-5); }
@@ -435,6 +440,9 @@ section.dark .guess label { color: var(--d-text); }
 
 /* quote */
 .quote { margin: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+/* a photograph set into the page, cropped to a wide frame */
+.snap { margin: 0; aspect-ratio: 7 / 2; border-radius: var(--r-2); overflow: hidden; background: var(--card); }
+.snap img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .quote p { font: 700 var(--t-xl)/1.2 var(--display); color: var(--ink); text-wrap: balance; }
 .quote cite { font-size: var(--t-sm); font-style: normal; color: var(--muted); }
 
@@ -726,5 +734,6 @@ body.reflow .guess { grid-template-columns: 1fr; gap: var(--s-2); }
 body.reflow .guess input { width: 100%; font-size: var(--t-lg); }
 body.reflow .person { grid-template-columns: 88px 1fr; gap: var(--s-2); }
 body.reflow .person img { width: 88px; height: 88px; }
+body.reflow #stage > section > .backdrop { opacity: .24; --fade: linear-gradient(180deg, black 0%, black 20%, transparent 55%); }
 body.reflow .demo select { padding: 9px 8px; }
 body.reflow .demo .verdict svg { width: 28px; height: 28px; }
