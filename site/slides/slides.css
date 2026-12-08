@@ -227,8 +227,20 @@ section.active .waffle.field i.glow { transform: scale(1.5); }
 .gr.t .tiles i { background: var(--teal); transition-delay: calc(600ms + var(--k, 0) * 120ms); }
 section.active .tiles i { opacity: 1; transform: none; }
 
-/* ---------- the thesis: three things a backtest leaves out ---------- */
-.three { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-7); font: 800 var(--t-4xl)/1 var(--display); color: var(--d-text); }
+/* ---------- rows under thin rules: the hypotheses, the early checks and the verdicts ---------- */
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rows li { display: grid; grid-template-columns: 340px 1fr 420px; gap: var(--s-5); align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+.rows .t { font: 700 var(--t-xl)/1.1 var(--display); color: var(--ink); }
+.rows .t small { display: block; margin-top: var(--s-1); font: 600 var(--t-sm)/1.3 var(--sans); color: var(--blue-ink); }
+.rows .t small.o { color: var(--amber-ink); }
+.rows .d { font-size: var(--t-md); line-height: var(--lh-body); color: var(--body); text-wrap: pretty; }
+.rows .fig { font: 800 var(--t-xl)/1.1 var(--display); color: var(--blue-ink); text-align: right; }
+.rows .fig.o { color: var(--amber-ink); }
+.rows .fig small { display: block; margin-top: var(--s-1); font: 400 var(--t-xs)/1.35 var(--sans); color: var(--muted); }
+section.dark .rows li { border-top-color: var(--d-muted); grid-template-columns: 340px 1fr; }
+section.dark .rows .t { color: var(--d-text); }
+section.dark .rows .d { color: var(--d-body); }
+.tbl a { color: var(--blue-ink); text-decoration: underline; text-underline-offset: 4px; font-size: var(--t-xs); }
 
 /* ---------- stat: one dominant number under a thin rule, and what it means ---------- */
 .ev { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr var(--side-w); gap: var(--s-7); align-items: center; }
@@ -512,6 +524,7 @@ section.active .coins i { opacity: 1; transform: none; }
 .aud .t { font: 700 var(--t-xl)/1.1 var(--display); color: var(--d-text); }
 .aud .d { font-size: var(--t-md); color: var(--d-body); }
 .thanks { font-size: var(--t-sm); color: var(--d-body); }
+.thanks b { display: block; margin-bottom: var(--s-2); font: 700 var(--t-xl)/1.1 var(--display); color: var(--d-text); }
 .thanks a { color: var(--blue-soft); text-decoration: underline; text-underline-offset: 6px; }
 
 /* entrance: content rises into place in reading order */
@@ -675,7 +688,8 @@ body.reflow .cover .byline { margin-top: var(--s-5); }
 body.reflow #cover { padding-top: 28px; }
 body.reflow .gr { grid-template-columns: 1fr; gap: var(--s-2); }
 body.reflow .tiles { gap: 5px; }
-body.reflow .three { flex-direction: column; gap: var(--s-2); }
+body.reflow .rows li { grid-template-columns: 1fr; gap: var(--s-1); }
+body.reflow .rows .fig { text-align: left; }
 body.reflow .hbars, body.reflow .hbars.extra { grid-template-columns: 1fr auto; row-gap: 6px; column-gap: var(--s-3); }
 body.reflow .hbars.extra { grid-template-columns: 1fr auto auto; }
 body.reflow .hbars .l { grid-column: 1 / -1; margin-top: var(--s-2); }
